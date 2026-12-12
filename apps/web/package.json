@@ -4,10 +4,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite --port 3000",
-    "build": "tsc --noEmit && vite build",
+    "dev": "tsc -p ../../packages/contracts/tsconfig.json && vite --port 3000",
+    "build": "tsc -p ../../packages/contracts/tsconfig.json && tsc --noEmit && vite build",
     "preview": "vite preview --port 3000",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc -p ../../packages/contracts/tsconfig.json && tsc --noEmit"
   },
   "dependencies": {
     "@helmguard/contracts": "*",
