@@ -76,9 +76,10 @@ export function LoginPage() {
               width: "2.85rem",
               height: "2.85rem",
               borderRadius: "0.85rem",
-              background: "linear-gradient(180deg, #fb6f0b 0%, #a8592d 100%)",
+              background: "var(--hg-surface-1)",
+              border: "1.5px solid var(--hg-border-strong)",
               padding: "2px",
-              boxShadow: "0 4px 12px rgba(251, 111, 11, 0.28)",
+              boxShadow: "var(--hg-clay-pill)",
               overflow: "hidden",
             }}
           >
@@ -118,7 +119,7 @@ export function LoginPage() {
                     fontWeight: 700,
                     textTransform: "uppercase",
                     letterSpacing: "0.06em",
-                    color: "var(--hg-secondary-light, #a8592d)",
+                    color: "var(--hg-text-muted)",
                   }}
                 >
                   Firebase Site Claims Auth

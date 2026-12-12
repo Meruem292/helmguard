@@ -287,9 +287,10 @@ export function AppShell({
               width: "2.75rem",
               height: "2.75rem",
               borderRadius: "0.85rem",
-              background: "linear-gradient(180deg, #fb6f0b 0%, #a8592d 100%)",
+              background: "var(--hg-surface-1)",
+              border: "1.5px solid var(--hg-border-strong)",
               padding: "2px",
-              boxShadow: "0 3px 10px rgba(251, 111, 11, 0.28)",
+              boxShadow: "var(--hg-clay-pill)",
               flexShrink: 0,
               overflow: "hidden",
             }}
@@ -315,9 +316,9 @@ export function AppShell({
           style={{
             padding: "0.8rem 0.9rem",
             borderRadius: "var(--hg-radius-md)",
-            background: "linear-gradient(165deg, var(--hg-surface-1) 0%, var(--hg-powder-peach) 100%)",
+            background: "var(--hg-surface-2)",
             border: "1.5px solid var(--hg-border)",
-            boxShadow: "var(--hg-clay-pill)",
+            boxShadow: "var(--hg-clay-well)",
           }}
         >
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "0.5rem" }}>
@@ -327,7 +328,7 @@ export function AppShell({
                 fontWeight: 700,
                 letterSpacing: "0.06em",
                 textTransform: "uppercase",
-                color: "var(--hg-secondary-light, #a8592d)",
+                color: "var(--hg-text-muted)",
               }}
             >
               Assigned Site

@@ -30,8 +30,8 @@
     background: linear-gradient(180deg, var(--hg-surface-1) 0%, var(--hg-powder-sand) 100%);
     border-inline-end: 1.5px solid var(--hg-border);
     box-shadow:
-      inset -3px 0 6px rgba(145, 100, 68, 0.08),
-      4px 0 18px rgba(96, 66, 44, 0.06);
+      inset -2px 0 5px rgba(24, 24, 27, 0.03),
+      4px 0 16px rgba(24, 24, 27, 0.03);
     overflow: hidden;
   }
 }
@@ -74,17 +74,17 @@
 }
 
 .hg-nav-link:hover {
-  background: var(--hg-powder-peach);
+  background: var(--hg-surface-2);
   transform: translateX(2px);
 }
 
-/* Sculpted 3D Clay Active Pill in Sidebar */
+/* Sculpted Monochromatic 3D Clay Active Pill in Sidebar */
 .hg-nav-link[data-active="true"] {
-  background: linear-gradient(180deg, var(--hg-powder-peach) 0%, var(--hg-accent-soft) 100%);
-  color: var(--hg-accent);
+  background: var(--hg-surface-2);
+  color: var(--hg-text);
   font-weight: 800;
-  border: 1px solid rgba(251, 111, 11, 0.24);
-  box-shadow: var(--hg-clay-pill);
+  border: 1px solid var(--hg-border-strong);
+  box-shadow: var(--hg-clay-btn);
 }
 
 .hg-nav-count {
@@ -111,8 +111,8 @@
 }
 
 .hg-nav-count-muted {
-  background: linear-gradient(180deg, #7c6f76 0%, #5c5057 100%);
-  color: #ffffff;
+  background: var(--hg-surface-3);
+  color: var(--hg-text);
 }
 
 .hg-topbar {
@@ -120,10 +120,10 @@
   top: 0;
   z-index: 500;
   background: var(--hg-glass);
-  backdrop-filter: saturate(170%) blur(16px);
-  -webkit-backdrop-filter: saturate(170%) blur(16px);
+  backdrop-filter: saturate(140%) blur(16px);
+  -webkit-backdrop-filter: saturate(140%) blur(16px);
   border-bottom: 1.5px solid var(--hg-border);
-  box-shadow: 0 4px 14px rgba(96, 66, 44, 0.05);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.035);
   padding: 0.68rem clamp(0.9rem, 0.7rem + 1vw, 1.75rem);
   padding-top: calc(0.68rem + var(--hg-safe-top));
   display: flex;
@@ -233,27 +233,27 @@
   display: grid;
   place-items: center;
   color: #ffffff;
-  border: 3px solid #fff8f2;
+  border: 3px solid #ffffff;
   box-shadow:
     inset 0 3px 4px rgba(255, 255, 255, 0.55),
     inset 0 -4px 5px rgba(0, 0, 0, 0.3),
-    0 6px 14px rgba(48, 28, 16, 0.32);
+    0 6px 14px rgba(0, 0, 0, 0.28);
 }
 
 .hg-pin-label {
   margin-top: 4px;
   padding: 2.5px 10px;
   border-radius: 9999px;
-  background: linear-gradient(180deg, #ffffff 0%, #f6ece1 100%);
-  color: #34292e;
+  background: linear-gradient(180deg, #ffffff 0%, #f1f2f4 100%);
+  color: #18181b;
   font-family: var(--hg-font-display);
   font-size: 11.5px;
   font-weight: 800;
   white-space: nowrap;
   box-shadow:
-    inset 0 2px 2px rgba(255, 255, 255, 0.9),
-    inset 0 -2px 3px rgba(140, 96, 64, 0.2),
-    0 4px 10px rgba(48, 28, 16, 0.2);
+    inset 0 2px 2px rgba(255, 255, 255, 0.95),
+    inset 0 -2px 3px rgba(24, 24, 27, 0.1),
+    0 4px 10px rgba(0, 0, 0, 0.16);
 }
 
 .hg-map-legend {
@@ -285,24 +285,24 @@
   gap: 0.38rem;
 }
 
-/* Warm Clay-Tinted OpenStreetMap Tiles */
+/* Clean Monochromatic OpenStreetMap Tiles */
 .leaflet-container {
   font-family: inherit;
   background: var(--hg-surface-2);
 }
 
 .leaflet-tile-pane {
-  filter: sepia(0.14) saturate(0.84) contrast(0.95) brightness(1.01);
+  filter: grayscale(0.75) contrast(0.98) brightness(1.01);
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-color-scheme="light"]) .leaflet-tile-pane {
-    filter: invert(1) hue-rotate(180deg) brightness(0.86) contrast(0.92) saturate(0.68);
+    filter: invert(1) hue-rotate(180deg) grayscale(0.82) brightness(0.86) contrast(0.94);
   }
 }
 
 :root[data-color-scheme="dark"] .leaflet-tile-pane {
-  filter: invert(1) hue-rotate(180deg) brightness(0.86) contrast(0.92) saturate(0.68);
+  filter: invert(1) hue-rotate(180deg) grayscale(0.82) brightness(0.86) contrast(0.94);
 }
 
 .leaflet-control-attribution {

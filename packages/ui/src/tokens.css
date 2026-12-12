@@ -1,133 +1,133 @@
-/* Helmguard Cozy 3D Soft-Clay / Claymation Design System
- * Handcrafted sculpted modeling-clay surfaces, puffy 3D inner highlights & rim shadows,
- * thumb-debossed clay wells, warm powder-dough pastels, and stop-motion squash-and-stretch physics.
+/* Helmguard Monochromatic 3D Soft-Clay / Claymation Design System
+ * Clean monochromatic neutral grayscale canvas & sculpted clay surfaces,
+ * neutral 3D specular highlights & rim shadows, debossed wells, and stop-motion physics.
  */
 
 :root {
-  /* Light & dark clay dough canvas & surfaces */
-  --hg-bg-light: #efe6dc;
-  --hg-bg-dark: #151218;
+  /* Monochromatic light & dark canvas */
+  --hg-bg-light: #f4f4f5;
+  --hg-bg-dark: #0e0e10;
 
-  /* Sculpted clay base surfaces */
-  --hg-surface-1-light: #fcf7f1;
-  --hg-surface-1-dark: #231e28;
+  /* Monochromatic sculpted clay surfaces */
+  --hg-surface-1-light: #ffffff;
+  --hg-surface-1-dark: #17171a;
 
-  --hg-surface-2-light: #eedfce;
-  --hg-surface-2-dark: #2d2734;
+  --hg-surface-2-light: #ececee;
+  --hg-surface-2-dark: #212126;
 
-  --hg-surface-3-light: #e3d0bc;
-  --hg-surface-3-dark: #383041;
+  --hg-surface-3-light: #dfdFe3;
+  --hg-surface-3-dark: #2b2b31;
 
-  /* Puffy Powder-Clay Tints */
-  --hg-powder-peach-light: #fdebd9;
-  --hg-powder-peach-dark: #2f221e;
+  /* Unified Monochromatic Clay Surface Tones (zero multi-pastel clutter) */
+  --hg-powder-peach-light: #f7f7f8;
+  --hg-powder-peach-dark: #1c1c20;
 
-  --hg-powder-sage-light: #e6f4ea;
-  --hg-powder-sage-dark: #1d2b23;
+  --hg-powder-sage-light: #f7f7f8;
+  --hg-powder-sage-dark: #1c1c20;
 
-  --hg-powder-rose-light: #fde6e6;
-  --hg-powder-rose-dark: #311e22;
+  --hg-powder-rose-light: #f7f7f8;
+  --hg-powder-rose-dark: #1c1c20;
 
-  --hg-powder-sky-light: #e6f0fb;
-  --hg-powder-sky-dark: #1d2531;
+  --hg-powder-sky-light: #f7f7f8;
+  --hg-powder-sky-dark: #1c1c20;
 
-  --hg-powder-sand-light: #f7ede2;
-  --hg-powder-sand-dark: #28232d;
+  --hg-powder-sand-light: #fafafa;
+  --hg-powder-sand-dark: #151518;
 
-  --hg-border-light: rgba(122, 84, 54, 0.13);
-  --hg-border-dark: rgba(255, 244, 234, 0.11);
+  --hg-border-light: rgba(24, 24, 27, 0.08);
+  --hg-border-dark: rgba(255, 255, 255, 0.08);
 
-  --hg-border-strong-light: rgba(122, 84, 54, 0.22);
-  --hg-border-strong-dark: rgba(255, 244, 234, 0.2);
+  --hg-border-strong-light: rgba(24, 24, 27, 0.14);
+  --hg-border-strong-dark: rgba(255, 255, 255, 0.15);
 
-  --hg-text-light: #34292e;
-  --hg-text-dark: #f7f3f6;
+  --hg-text-light: #18181b;
+  --hg-text-dark: #f4f4f5;
 
-  --hg-text-muted-light: #6b5b61;
-  --hg-text-muted-dark: #b8aebc;
+  --hg-text-muted-light: #52525b;
+  --hg-text-muted-dark: #a1a1aa;
 
-  /* Brand Modeling-Clay Orange (#fb6f0b) & Terracotta Clay (#a8592d) */
-  --hg-accent-light: #e05d00;
-  --hg-accent-dark: #fb6f0b;
-  --hg-accent-hover-light: #c95200;
-  --hg-accent-hover-dark: #ff862e;
+  /* Monochromatic Primary Accent & Neutral Highlights */
+  --hg-accent-light: #18181b;
+  --hg-accent-dark: #f4f4f5;
+  --hg-accent-hover-light: #27272a;
+  --hg-accent-hover-dark: #ffffff;
   --hg-accent-fg-light: #ffffff;
-  --hg-accent-fg-dark: #1b1008;
-  --hg-accent-soft-light: #fde5cf;
-  --hg-accent-soft-dark: rgba(251, 111, 11, 0.24);
-  --hg-secondary-light: #a8592d;
-  --hg-secondary-dark: #dfa079;
+  --hg-accent-fg-dark: #111113;
+  --hg-accent-soft-light: #ebebee;
+  --hg-accent-soft-dark: rgba(255, 255, 255, 0.11);
+  --hg-secondary-light: #52525b;
+  --hg-secondary-dark: #a1a1aa;
 
   /* Emergency Red Clay (reserved strictly for emergencies) */
   --hg-danger-light: #d62424;
   --hg-danger-dark: #ff4d42;
   --hg-danger-fg-light: #ffffff;
   --hg-danger-fg-dark: #ffffff;
-  --hg-danger-soft-light: #fde2e2;
-  --hg-danger-soft-dark: rgba(255, 77, 66, 0.24);
+  --hg-danger-soft-light: #fde8e8;
+  --hg-danger-soft-dark: rgba(255, 77, 66, 0.2);
 
-  /* Accessible semantic clay colors */
-  --hg-success-light: #157f3c;
-  --hg-success-dark: #34d65e;
-  --hg-success-soft-light: #dff4e5;
-  --hg-success-soft-dark: rgba(52, 214, 94, 0.21);
+  /* Clean understated semantic indicators */
+  --hg-success-light: #15803d;
+  --hg-success-dark: #4ade80;
+  --hg-success-soft-light: #f1f2f4;
+  --hg-success-soft-dark: rgba(255, 255, 255, 0.08);
 
-  --hg-info-light: #0463c4;
-  --hg-info-dark: #5aa9ff;
-  --hg-info-soft-light: #e0eefc;
-  --hg-info-soft-dark: rgba(90, 169, 255, 0.22);
+  --hg-info-light: #3f3f46;
+  --hg-info-dark: #d4d4d8;
+  --hg-info-soft-light: #f1f2f4;
+  --hg-info-soft-dark: rgba(255, 255, 255, 0.08);
 
-  --hg-warning-light: #9e5f04;
-  --hg-warning-dark: #ffd61a;
-  --hg-warning-soft-light: #fceccf;
-  --hg-warning-soft-dark: rgba(255, 214, 26, 0.22);
+  --hg-warning-light: #a16207;
+  --hg-warning-dark: #facc15;
+  --hg-warning-soft-light: #f1f2f4;
+  --hg-warning-soft-dark: rgba(255, 255, 255, 0.08);
 
-  --hg-glass-light: rgba(244, 235, 225, 0.88);
-  --hg-glass-dark: rgba(21, 18, 24, 0.88);
+  --hg-glass-light: rgba(244, 244, 245, 0.88);
+  --hg-glass-dark: rgba(14, 14, 16, 0.88);
 
-  --hg-card-glass-light: rgba(252, 247, 241, 0.93);
-  --hg-card-glass-dark: rgba(35, 30, 40, 0.93);
+  --hg-card-glass-light: rgba(255, 255, 255, 0.94);
+  --hg-card-glass-dark: rgba(23, 23, 26, 0.94);
 
-  /* 3D Sculpted Clay Shadows (Inner Top Specular + Inner Bottom Rim + Soft Studio Drop Shadow) */
+  /* Pure Neutral Monochromatic 3D Sculpted Clay Shadows */
   --hg-clay-card-light:
-    inset 0 4px 6px rgba(255, 255, 255, 0.92),
-    inset 0 -5px 9px rgba(154, 108, 74, 0.16),
-    0 10px 22px rgba(96, 66, 44, 0.11),
-    0 3px 6px rgba(96, 66, 44, 0.07);
+    inset 0 2px 4px rgba(255, 255, 255, 1),
+    inset 0 -4px 7px rgba(24, 24, 27, 0.055),
+    0 8px 20px rgba(24, 24, 27, 0.055),
+    0 2px 5px rgba(24, 24, 27, 0.035);
 
   --hg-clay-card-dark:
-    inset 0 3px 5px rgba(255, 245, 238, 0.12),
-    inset 0 -6px 10px rgba(0, 0, 0, 0.56),
-    0 12px 26px rgba(0, 0, 0, 0.5),
-    0 3px 7px rgba(0, 0, 0, 0.36);
+    inset 0 2px 4px rgba(255, 255, 255, 0.09),
+    inset 0 -5px 9px rgba(0, 0, 0, 0.55),
+    0 10px 24px rgba(0, 0, 0, 0.45),
+    0 2px 6px rgba(0, 0, 0, 0.32);
 
   --hg-clay-btn-light:
-    inset 0 3px 4px rgba(255, 255, 255, 0.95),
-    inset 0 -4px 6px rgba(150, 106, 74, 0.2),
-    0 5px 11px rgba(96, 66, 44, 0.11),
-    0 2px 3px rgba(96, 66, 44, 0.07);
+    inset 0 2px 3px rgba(255, 255, 255, 1),
+    inset 0 -3px 5px rgba(24, 24, 27, 0.075),
+    0 4px 10px rgba(24, 24, 27, 0.06),
+    0 1px 3px rgba(24, 24, 27, 0.04);
 
   --hg-clay-btn-dark:
-    inset 0 2px 4px rgba(255, 245, 238, 0.15),
-    inset 0 -4px 6px rgba(0, 0, 0, 0.58),
-    0 6px 13px rgba(0, 0, 0, 0.44);
+    inset 0 2px 3px rgba(255, 255, 255, 0.12),
+    inset 0 -4px 6px rgba(0, 0, 0, 0.56),
+    0 5px 12px rgba(0, 0, 0, 0.4);
 
   --hg-clay-well-light:
-    inset 0 3px 6px rgba(108, 76, 52, 0.15),
-    inset 0 -2px 3px rgba(255, 255, 255, 0.85);
+    inset 0 2px 5px rgba(24, 24, 27, 0.08),
+    inset 0 -1px 2px rgba(255, 255, 255, 0.92);
 
   --hg-clay-well-dark:
-    inset 0 3px 7px rgba(0, 0, 0, 0.62),
-    inset 0 -1px 2px rgba(255, 245, 238, 0.09);
+    inset 0 3px 6px rgba(0, 0, 0, 0.6),
+    inset 0 -1px 2px rgba(255, 255, 255, 0.07);
 
   --hg-clay-pill-light:
-    inset 0 2px 3px rgba(255, 255, 255, 0.72),
-    inset 0 -2px 4px rgba(110, 74, 48, 0.14),
-    0 2px 5px rgba(96, 66, 44, 0.07);
+    inset 0 1.5px 2px rgba(255, 255, 255, 0.95),
+    inset 0 -2px 3px rgba(24, 24, 27, 0.065),
+    0 2px 5px rgba(24, 24, 27, 0.04);
 
   --hg-clay-pill-dark:
-    inset 0 2px 3px rgba(255, 255, 255, 0.13),
-    inset 0 -2px 4px rgba(0, 0, 0, 0.45),
+    inset 0 1.5px 2px rgba(255, 255, 255, 0.11),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.48),
     0 2px 6px rgba(0, 0, 0, 0.3);
 
   /* Claymation bouncy easing */
@@ -371,9 +371,6 @@ body {
   padding: 0;
   min-height: 100dvh;
   background-color: var(--hg-bg);
-  background-image:
-    radial-gradient(circle at 12% 8%, rgba(251, 111, 11, 0.06) 0%, transparent 38%),
-    radial-gradient(circle at 88% 92%, rgba(168, 89, 45, 0.07) 0%, transparent 42%);
   color: var(--hg-text);
   font-family: var(--hg-font-body);
   font-size: var(--hg-text-base);
@@ -391,7 +388,7 @@ body::before {
   inset: 0;
   pointer-events: none;
   z-index: 9999;
-  opacity: 0.028;
+  opacity: 0.018;
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
@@ -645,22 +642,21 @@ button.hg-list-row:hover {
 }
 
 .hg-btn-primary {
-  background: linear-gradient(180deg, #ff9447 0%, #fb6f0b 52%, #dc5800 100%);
-  color: #ffffff;
-  border-color: rgba(255, 255, 255, 0.24);
+  background: var(--hg-accent);
+  color: var(--hg-accent-fg);
+  border-color: rgba(255, 255, 255, 0.14);
   box-shadow:
-    inset 0 3px 5px rgba(255, 255, 255, 0.55),
-    inset 0 -4px 7px rgba(132, 42, 0, 0.46),
-    0 7px 15px rgba(217, 88, 0, 0.3),
-    0 2px 4px rgba(132, 42, 0, 0.2);
-  text-shadow: 0 1px 1px rgba(120, 38, 0, 0.28);
+    inset 0 2px 4px rgba(255, 255, 255, 0.24),
+    inset 0 -3px 5px rgba(0, 0, 0, 0.26),
+    0 6px 14px rgba(0, 0, 0, 0.14),
+    0 2px 4px rgba(0, 0, 0, 0.08);
 }
 .hg-btn-primary:hover:not(:disabled) {
-  background: linear-gradient(180deg, #ffa05c 0%, #ff7b1c 52%, #e55e00 100%);
+  background: var(--hg-accent-hover);
   box-shadow:
-    inset 0 4px 6px rgba(255, 255, 255, 0.62),
-    inset 0 -4px 7px rgba(132, 42, 0, 0.44),
-    0 10px 20px rgba(217, 88, 0, 0.36);
+    inset 0 3px 5px rgba(255, 255, 255, 0.3),
+    inset 0 -3px 5px rgba(0, 0, 0, 0.24),
+    0 8px 18px rgba(0, 0, 0, 0.18);
 }
 
 .hg-btn-secondary {
@@ -670,8 +666,8 @@ button.hg-list-row:hover {
   box-shadow: var(--hg-clay-btn);
 }
 .hg-btn-secondary:hover:not(:disabled) {
-  background: linear-gradient(180deg, var(--hg-surface-1) 0%, var(--hg-powder-peach) 100%);
-  border-color: rgba(251, 111, 11, 0.36);
+  background: var(--hg-surface-2);
+  border-color: var(--hg-border-strong);
 }
 
 .hg-btn-danger {
@@ -766,14 +762,13 @@ dialog.hg-dialog {
   max-width: min(92dvw, 32.5rem);
   max-height: min(88dvh, 46rem);
   padding: 0;
-  border: 2px solid var(--hg-border-strong);
+  border: 1.5px solid var(--hg-border-strong);
   border-radius: calc(var(--hg-radius-lg) + 0.15rem);
   background: linear-gradient(165deg, var(--hg-surface-1) 0%, var(--hg-powder-sand) 100%);
   color: var(--hg-text);
   box-shadow:
-    inset 0 5px 8px rgba(255, 255, 255, 0.85),
-    inset 0 -6px 10px rgba(140, 96, 64, 0.2),
-    0 28px 64px rgba(32, 20, 14, 0.38);
+    var(--hg-shadow),
+    0 24px 60px rgba(0, 0, 0, 0.26);
   overflow: auto;
 }
 
@@ -786,9 +781,9 @@ dialog.hg-dialog[open] {
 }
 
 dialog.hg-dialog::backdrop {
-  background: rgba(34, 24, 20, 0.5);
-  backdrop-filter: saturate(140%) blur(8px);
-  -webkit-backdrop-filter: saturate(140%) blur(8px);
+  background: rgba(12, 12, 14, 0.46);
+  backdrop-filter: saturate(120%) blur(8px);
+  -webkit-backdrop-filter: saturate(120%) blur(8px);
   overflow: hidden;
   overscroll-behavior: contain;
   animation: hg-backdrop-fade 220ms var(--hg-ease-glide) both;

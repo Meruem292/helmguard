@@ -70,13 +70,7 @@ export function MetricCard({
   const accentColor =
     tone === "danger"
       ? "var(--hg-danger)"
-      : tone === "accent"
-        ? "var(--hg-accent)"
-        : tone === "success"
-          ? "var(--hg-success)"
-          : tone === "warning"
-            ? "var(--hg-warning)"
-            : "var(--hg-text)";
+      : "var(--hg-text)";
 
   return (
     <article className="hg-metric-card" data-tone={tone}>
