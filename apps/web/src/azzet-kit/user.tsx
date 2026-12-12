@@ -1,0 +1,12 @@
+"use client";
+// User Profile (user) — MascotUI animated SVG + spatial audio (soft-clay · cozy)
+import { createMascotIcon } from "./runtime";
+
+export const UserIcon = createMascotIcon({
+  id: "user",
+  label: "User Profile",
+  motionType: "mascot-wink",
+  svg: "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"42 32 172 176\" fill=\"none\">\n  <defs>\n    <radialGradient id=\"u-user-body-grad\" cx=\"38%\" cy=\"28%\" r=\"72%\">\n      <stop offset=\"0%\" stop-color=\"#FFFFFF\" />\n      <stop offset=\"100%\" stop-color=\"#E4E4E9\" />\n    </radialGradient>\n  </defs>\n  <g data-mascot=\"root\">\n    \n    <g data-mascot=\"crown-back\"></g>\n    <g data-mascot=\"body\">\n      <rect x=\"62\" y=\"68\" width=\"132\" height=\"128\" rx=\"54\" fill=\"url(#u-user-body-grad)\" stroke=\"#17130e\" stroke-width=\"4.5\" />\n      <path d=\"M 88 86 Q 128 72, 168 86\" stroke=\"#FFFFFF\" stroke-width=\"5\" stroke-linecap=\"round\" opacity=\"0.32\" />\n      <ellipse cx=\"128\" cy=\"156\" rx=\"46\" ry=\"30\" fill=\"#FFF8EC\" opacity=\"0.92\" />\n    </g>\n    <g data-mascot=\"face\">\n      <ellipse cx=\"84\" cy=\"136\" rx=\"11\" ry=\"6.5\" fill=\"#ffc014\" opacity=\"0.34\" />\n      <ellipse cx=\"172\" cy=\"136\" rx=\"11\" ry=\"6.5\" fill=\"#ffc014\" opacity=\"0.34\" />\n      \n      <circle cx=\"104\" cy=\"118\" r=\"25\" fill=\"#FFFFFF\" stroke=\"#B8B8BE\" stroke-width=\"6\" />\n      <circle cx=\"152\" cy=\"118\" r=\"25\" fill=\"#FFFFFF\" stroke=\"#B8B8BE\" stroke-width=\"6\" />\n      <g data-mascot=\"eye-left\" style=\"transform-origin:110px 118px\">\n      \n      <g data-mascot=\"pupil-left\">\n        <circle cx=\"110\" cy=\"118\" r=\"8\" fill=\"#17130e\" />\n        <circle cx=\"106.8\" cy=\"114.5\" r=\"2.8\" fill=\"#FFFFFF\" />\n      </g>\n    </g>\n      <g data-mascot=\"eye-right\" style=\"transform-origin:146px 118px\">\n      \n      <g data-mascot=\"pupil-right\">\n        <circle cx=\"146\" cy=\"118\" r=\"8\" fill=\"#17130e\" />\n        <circle cx=\"142.8\" cy=\"114.5\" r=\"2.8\" fill=\"#FFFFFF\" />\n      </g>\n    </g>\n      \n      <g data-mascot=\"mouth\" data-emoji=\"mouth\">\n      <rect x=\"122\" y=\"146\" width=\"12\" height=\"18\" rx=\"6\" fill=\"#cc3f02\" />\n      <path d=\"M 116 142 Q 128 131, 140 142 Q 128 155, 116 142 Z\" fill=\"#ffc014\" /></g>\n    </g>\n    <g data-mascot=\"crown\"><rect x=\"119\" y=\"54\" width=\"18\" height=\"34\" rx=\"9\" fill=\"#cc3f02\" /></g>\n    \n  </g>\n</svg>",
+});
+
+export default UserIcon;

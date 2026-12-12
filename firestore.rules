@@ -1,0 +1,515 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model — HelmGuard Site-Scoped Attendance & Safety
+// ===============================================================
+//
+// Authoritative Identity & RBAC (Firebase Auth Custom Claims):
+//   - Admin:  request.auth.token.role == 'admin'
+//             request.auth.token.siteId is non-empty string (<= 128 chars)
+//   - Worker: request.auth.token.role == 'worker'
+//             request.auth.token.siteId is non-empty string (<= 128 chars)
+//             request.auth.token.workerId is non-empty string (<= 128 chars)
+//
+// All operational queries filter by `where('siteId', '==', siteId)` (and for
+// workers, also `where('workerId', '==', workerId)`). Rules strictly enforce
+// single-site tenant isolation on both single-document `get` and `list` queries
+// while staying well below Firestore's 1,000-expression evaluation limit.
+//
+// Collection: users/{uid}
+//   - uid, email, role, siteId, workerId, createdAt (immutable)
+//   - displayName, themePreference, photoURL, updatedAt (self-mutable only)
+//
+// Collection: sites/{siteId}
+//   - siteId, code, createdAt (immutable)
+//   - name, address, timezone, geofence, settings (smsEnabledForFallsOnly == true), updatedAt
+//   Subcollection: sites/{siteId}/private/{docId} -> DENIED to all clients
+//   Subcollection: sites/{siteId}/relayStatus/{docId} -> site Admin read only; write denied
+//
+// Collection: workers/{workerId}
+//   - siteId (immutable), workerId, uid (immutable), fullName, employeeCode,
+//     roleTitle, trade, assignedDeviceId, status ('active'|'inactive'|'suspended'),
+//     emergencyNote, createdAt, updatedAt
+//
+// Collection: workSchedules/{scheduleId}
+//   - scheduleId, siteId (immutable), name, timezone, workingDays (int[] 0..6),
+//     shiftStart (HH:MM), shiftEnd (HH:MM), graceMinutes, breaks, holidays,
+//     active, createdAt, updatedAt
+//
+// Collection: scheduleExceptions/{exceptionId}
+//   - exceptionId, siteId (immutable), date (YYYY-MM-DD),
+//     type ('holiday'|'non_working'|'custom_shift'), label,
+//     shiftStart, shiftEnd, breaks, createdAt, updatedAt
+//
+// Collection: devices/{deviceId}
+//   - deviceId, siteId (immutable), serialNumber, firmwareVersion,
+//     assignedWorkerId, status ('active'|'disabled'|'maintenance'),
+//     healthStatus ('online'|'stale'|'offline'), buckleState,
+//     batteryPercent, rssiDbm, lastSeenAt, lastTelemetryAt, createdAt, updatedAt
+//   Subcollection: devices/{deviceId}/telemetry/{telemetryId} -> read site Admin/matching Worker; write denied
+//
+// Collections: deviceSecrets/{deviceId}, deviceNonces/{nonceId} -> DENIED to all clients
+//
+// Collections: attendanceEvents, attendanceIntervals, attendanceDailySummaries,
+//              latestLocations, emergencies -> read site Admin/matching Worker; write denied
+//   Subcollection: emergencies/{emergencyId}/audit/{auditId} -> site Admin read only; write denied
+//
+// Collection: attendanceAudit/{auditId} -> site Admin read only; write denied
+//
+// Collection: notifications/{notificationId}
+//   - read site Admin or matching Worker; create/delete denied
+//   - update ['read', 'readAt'] only by site Admin (recipientRole == 'admin') or matching Worker
+//
+// Collection: notificationTokens/{tokenId}
+//   - tokenId, uid (immutable), siteId (immutable), role (immutable), workerId (immutable),
+//     token (10..4096 chars), platform, valid, lastFailureReason, createdAt, updatedAt
+//
+// Collection: smsJobs/{jobId} -> site Admin read only; workers & writes denied
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Core Auth, Ownership & Custom-Claim RBAC Helpers
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return request.auth != null && request.auth.uid == userId;
+    }
+
+    function isDocOwner() {
+      return request.auth != null && request.auth.uid == resource.data.uid;
+    }
+
+    function uidUnchanged() {
+      return !('uid' in request.resource.data) ||
+        request.resource.data.uid == request.auth.uid;
+    }
+
+    function uidNotModified() {
+      return !('uid' in request.resource.data) ||
+        request.resource.data.uid == resource.data.uid;
+    }
+
+    function isAdmin() {
+      return request.auth != null &&
+        request.auth.token.get('role', '') == 'admin' &&
+        request.auth.token.get('siteId', '') is string &&
+        request.auth.token.get('siteId', '').size() > 0;
+    }
+
+    function isWorker() {
+      return request.auth != null &&
+        request.auth.token.get('role', '') == 'worker' &&
+        request.auth.token.get('siteId', '') is string &&
+        request.auth.token.get('siteId', '').size() > 0 &&
+        request.auth.token.get('workerId', '') is string &&
+        request.auth.token.get('workerId', '').size() > 0;
+    }
+
+    function isSiteAdmin(siteId) {
+      return isAdmin() && request.auth.token.siteId == siteId;
+    }
+
+    function isSameWorker(siteId, workerId) {
+      return isWorker() &&
+        request.auth.token.siteId == siteId &&
+        request.auth.token.workerId == workerId;
+    }
+
+    function isSiteMember(siteId) {
+      return (isAdmin() || isWorker()) &&
+        request.auth.token.siteId == siteId;
+    }
+
+    // ===============================================================
+    // Lean Field, Type & Bounds Helpers
+    // ===============================================================
+
+    function isShortStr(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isOptNullStr(data, field, maxLen) {
+      return !(field in data) || data[field] == null ||
+        (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function isValidUrl(url) {
+      return url is string && url.size() <= 2048 &&
+        (url.matches("^https://.*") || url.matches("^http://.*"));
+    }
+
+    function isValidIsoDate(dateStr) {
+      return dateStr is string && dateStr.size() == 10 &&
+        dateStr.matches("^\\d{4}-\\d{2}-\\d{2}$");
+    }
+
+    function isValidTimeHHMM(timeStr) {
+      return timeStr is string && timeStr.size() == 5 &&
+        timeStr.matches("^([01]\\d|2[0-3]):[0-5]\\d$");
+    }
+
+    function isOptTime(data, field) {
+      return !(field in data) || data[field] == null ||
+        data[field] is timestamp ||
+        (data[field] is string && data[field].size() >= 19 && data[field].size() <= 40);
+    }
+
+    // ===============================================================
+    // Domain Validators (Invoked on BOTH create and update)
+    // ===============================================================
+
+    function isValidUserSelfUpdate(reqData, resData) {
+      return reqData.diff(resData).affectedKeys().hasOnly(['displayName', 'themePreference', 'photoURL', 'updatedAt']) &&
+        reqData.siteId == resData.siteId &&
+        (!('displayName' in reqData) || reqData.displayName == null || isShortStr(reqData.displayName, 1, 120)) &&
+        (!('themePreference' in reqData) || reqData.themePreference == null || reqData.themePreference in ['light', 'dark', 'system']) &&
+        (!('photoURL' in reqData) || reqData.photoURL == null || reqData.photoURL == '' || isValidUrl(reqData.photoURL)) &&
+        isOptTime(reqData, 'updatedAt');
+    }
+
+    function isValidGeofence(geo) {
+      return geo is map &&
+        geo.keys().hasOnly(['type', 'name', 'center', 'radiusMeters', 'polygon', 'active']) &&
+        (!('type' in geo) || geo.type in ['circle', 'polygon']) &&
+        (!('name' in geo) || isShortStr(geo.name, 1, 120)) &&
+        (!('active' in geo) || geo.active is bool) &&
+        (!('center' in geo) || (
+          geo.center is map &&
+          geo.center.keys().hasOnly(['lat', 'lng']) &&
+          geo.center.lat is number && geo.center.lat >= -90 && geo.center.lat <= 90 &&
+          geo.center.lng is number && geo.center.lng >= -180 && geo.center.lng <= 180
+        )) &&
+        (!('radiusMeters' in geo) || geo.radiusMeters == null || (geo.radiusMeters is number && geo.radiusMeters > 0 && geo.radiusMeters <= 50000)) &&
+        (!('polygon' in geo) || geo.polygon == null || (geo.polygon is list && geo.polygon.size() <= 100));
+    }
+
+    function isValidSiteSettings(s) {
+      return s is map &&
+        s.keys().hasOnly(['staleAfterSeconds', 'offlineAfterSeconds', 'buckleDebounceMs', 'smsEnabledForFallsOnly']) &&
+        (!('staleAfterSeconds' in s) || (s.staleAfterSeconds is int && s.staleAfterSeconds >= 30 && s.staleAfterSeconds <= 3600)) &&
+        (!('offlineAfterSeconds' in s) || (s.offlineAfterSeconds is int && s.offlineAfterSeconds >= 60 && s.offlineAfterSeconds <= 7200)) &&
+        (!('buckleDebounceMs' in s) || (s.buckleDebounceMs is int && s.buckleDebounceMs >= 200 && s.buckleDebounceMs <= 10000)) &&
+        (!('smsEnabledForFallsOnly' in s) || s.smsEnabledForFallsOnly == true);
+    }
+
+    function isValidSiteUpdate(reqData, resData, siteId) {
+      return reqData.siteId == siteId &&
+        resData.siteId == siteId &&
+        reqData.diff(resData).affectedKeys().hasOnly(['name', 'address', 'timezone', 'geofence', 'settings', 'updatedAt']) &&
+        isShortStr(reqData.name, 1, 120) &&
+        isOptNullStr(reqData, 'address', 240) &&
+        isShortStr(reqData.timezone, 2, 64) &&
+        (!('geofence' in reqData) || isValidGeofence(reqData.geofence)) &&
+        (!('settings' in reqData) || isValidSiteSettings(reqData.settings)) &&
+        isOptTime(reqData, 'updatedAt');
+    }
+
+    function isValidWorker(data, workerId) {
+      return data.keys().hasAll(['siteId', 'fullName', 'employeeCode', 'status', 'roleTitle']) &&
+        data.keys().hasOnly([
+          'workerId', 'siteId', 'uid', 'fullName', 'employeeCode',
+          'roleTitle', 'trade', 'assignedDeviceId', 'status',
+          'emergencyNote', 'createdAt', 'updatedAt'
+        ]) &&
+        isShortStr(data.siteId, 1, 128) &&
+        isShortStr(data.fullName, 1, 120) &&
+        isShortStr(data.employeeCode, 1, 64) &&
+        data.status in ['active', 'inactive', 'suspended'] &&
+        isShortStr(data.roleTitle, 1, 100) &&
+        (!('workerId' in data) || data.workerId == workerId) &&
+        isOptNullStr(data, 'uid', 128) &&
+        isOptNullStr(data, 'trade', 100) &&
+        isOptNullStr(data, 'assignedDeviceId', 128) &&
+        isOptNullStr(data, 'emergencyNote', 240) &&
+        isOptTime(data, 'createdAt') &&
+        isOptTime(data, 'updatedAt');
+    }
+
+    function isValidWorkSchedule(data) {
+      return data.keys().hasAll(['siteId', 'timezone', 'workingDays', 'shiftStart', 'shiftEnd', 'breaks', 'holidays']) &&
+        data.keys().hasOnly([
+          'scheduleId', 'siteId', 'name', 'timezone', 'workingDays',
+          'shiftStart', 'shiftEnd', 'graceMinutes', 'breaks',
+          'holidays', 'active', 'createdAt', 'updatedAt'
+        ]) &&
+        isShortStr(data.siteId, 1, 128) &&
+        isOptNullStr(data, 'scheduleId', 128) &&
+        isOptNullStr(data, 'name', 120) &&
+        isShortStr(data.timezone, 2, 64) &&
+        data.workingDays is list && data.workingDays.size() >= 1 && data.workingDays.size() <= 7 &&
+        data.workingDays.hasOnly([0, 1, 2, 3, 4, 5, 6]) &&
+        isValidTimeHHMM(data.shiftStart) &&
+        isValidTimeHHMM(data.shiftEnd) &&
+        (!('graceMinutes' in data) || (data.graceMinutes is int && data.graceMinutes >= 0 && data.graceMinutes <= 240)) &&
+        data.breaks is list && data.breaks.size() <= 10 &&
+        data.holidays is list && data.holidays.size() <= 100 &&
+        (!('active' in data) || data.active is bool) &&
+        isOptTime(data, 'createdAt') &&
+        isOptTime(data, 'updatedAt');
+    }
+
+    function isValidScheduleException(data) {
+      return data.keys().hasAll(['siteId', 'date', 'type', 'label']) &&
+        data.keys().hasOnly([
+          'exceptionId', 'siteId', 'date', 'type', 'label',
+          'shiftStart', 'shiftEnd', 'breaks', 'createdAt', 'updatedAt'
+        ]) &&
+        isShortStr(data.siteId, 1, 128) &&
+        isOptNullStr(data, 'exceptionId', 128) &&
+        isValidIsoDate(data.date) &&
+        data.type in ['holiday', 'non_working', 'custom_shift'] &&
+        isShortStr(data.label, 1, 120) &&
+        (!('shiftStart' in data) || data.shiftStart == null || isValidTimeHHMM(data.shiftStart)) &&
+        (!('shiftEnd' in data) || data.shiftEnd == null || isValidTimeHHMM(data.shiftEnd)) &&
+        (!('breaks' in data) || data.breaks == null || (data.breaks is list && data.breaks.size() <= 10)) &&
+        isOptTime(data, 'createdAt') &&
+        isOptTime(data, 'updatedAt');
+    }
+
+    function isValidDevice(data) {
+      return data.keys().hasAll(['siteId', 'serialNumber', 'status']) &&
+        data.keys().hasOnly([
+          'deviceId', 'siteId', 'serialNumber', 'firmwareVersion',
+          'assignedWorkerId', 'status', 'healthStatus', 'buckleState',
+          'batteryPercent', 'rssiDbm', 'lastSeenAt', 'lastTelemetryAt',
+          'createdAt', 'updatedAt'
+        ]) &&
+        isShortStr(data.siteId, 1, 128) &&
+        isOptNullStr(data, 'deviceId', 128) &&
+        isShortStr(data.serialNumber, 1, 100) &&
+        isOptNullStr(data, 'firmwareVersion', 64) &&
+        isOptNullStr(data, 'assignedWorkerId', 128) &&
+        data.status in ['active', 'disabled', 'maintenance'] &&
+        (!('healthStatus' in data) || data.healthStatus == null || data.healthStatus in ['online', 'stale', 'offline']) &&
+        (!('buckleState' in data) || data.buckleState == null || data.buckleState in ['closed', 'open', 'unknown']) &&
+        (!('batteryPercent' in data) || data.batteryPercent == null || (data.batteryPercent is number && data.batteryPercent >= 0 && data.batteryPercent <= 100)) &&
+        (!('rssiDbm' in data) || data.rssiDbm == null || (data.rssiDbm is number && data.rssiDbm >= -150 && data.rssiDbm <= 0)) &&
+        isOptTime(data, 'lastSeenAt') &&
+        isOptTime(data, 'lastTelemetryAt') &&
+        isOptTime(data, 'createdAt') &&
+        isOptTime(data, 'updatedAt');
+    }
+
+    function isValidNotificationReadUpdate(reqData, resData) {
+      return reqData.diff(resData).affectedKeys().hasOnly(['read', 'readAt']) &&
+        reqData.siteId == resData.siteId &&
+        reqData.read is bool &&
+        isOptTime(reqData, 'readAt');
+    }
+
+    function isValidNotificationToken(data) {
+      return data.keys().hasAll(['uid', 'siteId', 'role', 'token']) &&
+        data.keys().hasOnly([
+          'tokenId', 'uid', 'siteId', 'role', 'workerId', 'token',
+          'platform', 'valid', 'lastFailureReason', 'createdAt', 'updatedAt'
+        ]) &&
+        isOptNullStr(data, 'tokenId', 128) &&
+        data.uid == request.auth.uid &&
+        data.siteId == request.auth.token.siteId &&
+        data.role == request.auth.token.role &&
+        data.role in ['admin', 'worker'] &&
+        ((data.role == 'worker' && 'workerId' in data && data.workerId == request.auth.token.workerId) ||
+         (data.role == 'admin' && (!('workerId' in data) || data.workerId == null))) &&
+        isShortStr(data.token, 10, 4096) &&
+        (!('platform' in data) || data.platform in ['web', 'ios_pwa', 'android_pwa']) &&
+        (!('valid' in data) || data.valid is bool) &&
+        isOptNullStr(data, 'lastFailureReason', 500) &&
+        isOptTime(data, 'createdAt') &&
+        isOptTime(data, 'updatedAt');
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    // 1. Users (Provisioned via Admin SDK only; self can update preferences only)
+    match /users/{uid} {
+      allow read: if isSiteAdmin(resource.data.siteId) ||
+                     (isOwner(uid) && isSiteMember(resource.data.siteId));
+      allow create: if false;
+      allow update: if isOwner(uid) &&
+                       isSiteMember(resource.data.siteId) &&
+                       uidNotModified() &&
+                       isValidUserSelfUpdate(request.resource.data, resource.data);
+      allow delete: if false;
+    }
+
+    // 2. Sites & Site Subcollections
+    match /sites/{siteId} {
+      allow read: if isSiteMember(siteId);
+      allow create: if false;
+      allow update: if isSiteAdmin(siteId) &&
+                       isValidSiteUpdate(request.resource.data, resource.data, siteId);
+      allow delete: if false;
+
+      // Holds SIM800L credentials, raw emergency contact phones, internal secrets
+      match /private/{docId} {
+        allow read, write: if false;
+      }
+
+      // SIM800L relay heartbeat & status (Admin read only; relay writes via Admin SDK)
+      match /relayStatus/{docId} {
+        allow read: if isSiteAdmin(siteId);
+        allow write: if false;
+      }
+    }
+
+    // 3. Workers
+    match /workers/{workerId} {
+      allow read: if isSiteAdmin(resource.data.siteId) ||
+                     isSameWorker(resource.data.siteId, workerId);
+      allow create: if isSiteAdmin(request.resource.data.siteId) &&
+                       isValidWorker(request.resource.data, workerId);
+      allow update: if isSiteAdmin(resource.data.siteId) &&
+                       request.resource.data.siteId == resource.data.siteId &&
+                       (!('uid' in resource.data) || request.resource.data.uid == resource.data.uid) &&
+                       isValidWorker(request.resource.data, workerId);
+      allow delete: if false;
+    }
+
+    // 4. Work Schedules
+    match /workSchedules/{scheduleId} {
+      allow read: if isSiteMember(resource.data.siteId);
+      allow create: if isSiteAdmin(request.resource.data.siteId) &&
+                       isValidWorkSchedule(request.resource.data);
+      allow update: if isSiteAdmin(resource.data.siteId) &&
+                       request.resource.data.siteId == resource.data.siteId &&
+                       isValidWorkSchedule(request.resource.data);
+      allow delete: if isSiteAdmin(resource.data.siteId);
+    }
+
+    // 5. Schedule Exceptions
+    match /scheduleExceptions/{exceptionId} {
+      allow read: if isSiteMember(resource.data.siteId);
+      allow create: if isSiteAdmin(request.resource.data.siteId) &&
+                       isValidScheduleException(request.resource.data);
+      allow update: if isSiteAdmin(resource.data.siteId) &&
+                       request.resource.data.siteId == resource.data.siteId &&
+                       isValidScheduleException(request.resource.data);
+      allow delete: if isSiteAdmin(resource.data.siteId);
+    }
+
+    // 6. Devices & Device Telemetry
+    match /devices/{deviceId} {
+      allow read: if isSiteAdmin(resource.data.siteId) ||
+                     isSameWorker(resource.data.siteId, resource.data.assignedWorkerId);
+      allow create: if isSiteAdmin(request.resource.data.siteId) &&
+                       isValidDevice(request.resource.data);
+      allow update: if isSiteAdmin(resource.data.siteId) &&
+                       request.resource.data.siteId == resource.data.siteId &&
+                       (!('deviceId' in resource.data) || request.resource.data.deviceId == resource.data.deviceId) &&
+                       isValidDevice(request.resource.data);
+      allow delete: if false;
+
+      match /telemetry/{telemetryId} {
+        allow read: if isSiteAdmin(resource.data.siteId) ||
+                       isSameWorker(resource.data.siteId, resource.data.workerId);
+        allow write: if false;
+      }
+    }
+
+    // 7. Device Secrets & Nonces (Server-only cryptographic material)
+    match /deviceSecrets/{deviceId} {
+      allow read, write: if false;
+    }
+
+    match /deviceNonces/{nonceId} {
+      allow read, write: if false;
+    }
+
+    // 8. Attendance Records (Server-written; read by site Admin or matching Worker)
+    match /attendanceEvents/{eventId} {
+      allow read: if isSiteAdmin(resource.data.siteId) ||
+                     isSameWorker(resource.data.siteId, resource.data.workerId);
+      allow write: if false;
+    }
+
+    match /attendanceIntervals/{intervalId} {
+      allow read: if isSiteAdmin(resource.data.siteId) ||
+                     isSameWorker(resource.data.siteId, resource.data.workerId);
+      allow write: if false;
+    }
+
+    match /attendanceDailySummaries/{summaryId} {
+      allow read: if isSiteAdmin(resource.data.siteId) ||
+                     isSameWorker(resource.data.siteId, resource.data.workerId);
+      allow write: if false;
+    }
+
+    // 9. Attendance Audit Log (Immutable server-written; site Admin read only)
+    match /attendanceAudit/{auditId} {
+      allow read: if isSiteAdmin(resource.data.siteId);
+      allow write: if false;
+    }
+
+    // 10. Latest Locations (Server-written; read by site Admin or matching Worker)
+    match /latestLocations/{deviceId} {
+      allow read: if isSiteAdmin(resource.data.siteId) ||
+                     isSameWorker(resource.data.siteId, resource.data.workerId);
+      allow write: if false;
+    }
+
+    // 11. Emergencies & Emergency Audit (Server 2 Cloud Functions write only)
+    match /emergencies/{emergencyId} {
+      allow read: if isSiteAdmin(resource.data.siteId) ||
+                     isSameWorker(resource.data.siteId, resource.data.workerId);
+      allow write: if false;
+
+      match /audit/{auditId} {
+        allow read: if isSiteAdmin(resource.data.siteId);
+        allow write: if false;
+      }
+    }
+
+    // 12. Notifications (Server-created; recipient may only toggle read/readAt)
+    match /notifications/{notificationId} {
+      allow read: if isSiteAdmin(resource.data.siteId) ||
+                     isSameWorker(resource.data.siteId, resource.data.workerId);
+      allow create: if false;
+      allow update: if (
+                         (isSiteAdmin(resource.data.siteId) && resource.data.recipientRole == 'admin') ||
+                         (isSameWorker(resource.data.siteId, resource.data.workerId) &&
+                          (!('recipientRole' in resource.data) || resource.data.recipientRole == 'worker'))
+                       ) &&
+                       isValidNotificationReadUpdate(request.resource.data, resource.data);
+      allow delete: if false;
+    }
+
+    // 13. Notification Tokens (Push/FCM tokens owned by user within their site)
+    match /notificationTokens/{tokenId} {
+      allow read: if isSiteAdmin(resource.data.siteId) ||
+                     (isDocOwner() && isSiteMember(resource.data.siteId));
+      allow create: if isSiteMember(request.resource.data.siteId) &&
+                       uidUnchanged() &&
+                       isValidNotificationToken(request.resource.data);
+      allow update: if isDocOwner() &&
+                       isSiteMember(resource.data.siteId) &&
+                       uidNotModified() &&
+                       request.resource.data.siteId == resource.data.siteId &&
+                       request.resource.data.role == resource.data.role &&
+                       (!('workerId' in resource.data) || request.resource.data.workerId == resource.data.workerId) &&
+                       isValidNotificationToken(request.resource.data);
+      allow delete: if isDocOwner() &&
+                       isSiteMember(resource.data.siteId);
+    }
+
+    // 14. SMS Jobs (Admin of same site read only; workers denied; server/relay write only)
+    match /smsJobs/{jobId} {
+      allow read: if isSiteAdmin(resource.data.siteId);
+      allow write: if false;
+    }
+
+    // 15. Default Catch-All Deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "theme": "cozy",
+  "style": "soft-clay",
+  "motion": "playful-elastic",
+  "dir": "src/azzet-kit",
+  "primary": "#fb6f0b",
+  "secondary": "#a8592d",
+  "accent": "#49d8ff",
+  "ink": "#17130e",
+  "surface": "#fff8ec",
+  "mascot": "pip",
+  "mascotImage": "./public/helmguard-beaver.png"
+}

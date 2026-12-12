@@ -1,0 +1,9 @@
+{
+  "name": "Helmguard — Site-Scoped Attendance & Safety",
+  "short_name": "Helmguard",
+  "description": "Construction helmet attendance, live GPS geofencing, MPU6050 fall detection, and site-scoped safety monitoring.",
+  "start_url": "/dashboard",
+  "display": "standalone",
+  "background_color": "#0d0e11",
+  "theme_color": "#c84b00"
+}

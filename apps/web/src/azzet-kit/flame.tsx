@@ -1,0 +1,12 @@
+"use client";
+// Streak (flame) — MascotUI animated SVG + spatial audio (soft-clay · cozy)
+import { createMascotIcon } from "./runtime";
+
+export const FlameIcon = createMascotIcon({
+  id: "flame",
+  label: "Streak",
+  motionType: "flame-flicker",
+  svg: "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\" fill=\"none\">\n  <defs>\n    <linearGradient id=\"g3d-pri-flame-soft-clay\" x1=\"12%\" y1=\"4%\" x2=\"88%\" y2=\"96%\">\n      <stop offset=\"0%\" stop-color=\"#fdba8a\" />\n      <stop offset=\"48%\" stop-color=\"#fc832d\" />\n      <stop offset=\"100%\" stop-color=\"#dd620a\" />\n    </linearGradient>\n    <linearGradient id=\"g3d-sec-flame-soft-clay\" x1=\"12%\" y1=\"4%\" x2=\"88%\" y2=\"96%\">\n      <stop offset=\"0%\" stop-color=\"#d5af9a\" />\n      <stop offset=\"48%\" stop-color=\"#b4704a\" />\n      <stop offset=\"100%\" stop-color=\"#944e28\" />\n    </linearGradient>\n    <linearGradient id=\"g3d-acc-flame-soft-clay\" x1=\"12%\" y1=\"4%\" x2=\"88%\" y2=\"96%\">\n      <stop offset=\"0%\" stop-color=\"#a8ecff\" />\n      <stop offset=\"48%\" stop-color=\"#62ddff\" />\n      <stop offset=\"100%\" stop-color=\"#40bee0\" />\n    </linearGradient>\n    <linearGradient id=\"g3d-soft-flame-soft-clay\" x1=\"12%\" y1=\"4%\" x2=\"88%\" y2=\"96%\">\n      <stop offset=\"0%\" stop-color=\"#FFFFFF\" />\n      <stop offset=\"48%\" stop-color=\"#fee5d3\" />\n      <stop offset=\"100%\" stop-color=\"#e3cabc\" />\n    </linearGradient>\n    <linearGradient id=\"g3d-white-flame-soft-clay\" x1=\"12%\" y1=\"4%\" x2=\"88%\" y2=\"96%\">\n      <stop offset=\"0%\" stop-color=\"#FFFFFF\" />\n      <stop offset=\"48%\" stop-color=\"#F8FAFC\" />\n      <stop offset=\"100%\" stop-color=\"#E5EAF2\" />\n    </linearGradient>\n    <filter id=\"el3d-flame-soft-clay\" x=\"-18%\" y=\"-16%\" width=\"136%\" height=\"142%\">\n      <feDropShadow dx=\"0\" dy=\"2.4\" stdDeviation=\"2.1\" flood-color=\"#c45709\" flood-opacity=\"0.26\" />\n    </filter>\n  </defs>\n  <g data-part=\"root\" filter=\"url(#el3d-flame-soft-clay)\">\n    \n          <g data-part=\"flame\">\n            \n            <path d=\"M 32 9 C 50 22, 53 42, 32 53 C 11 42, 14 22, 32 9 Z\" fill=\"url(#g3d-pri-flame-soft-clay)\" stroke=\"#9c4507\" stroke-width=\"0.9\" stroke-linejoin=\"round\" />\n            <path data-part=\"flame-inner\" d=\"M 32 27 C 41 34, 42 45, 32 50 C 22 45, 23 34, 32 27 Z\" fill=\"#a8592d\" />\n            \n          </g>\n  </g>\n</svg>",
+});
+
+export default FlameIcon;

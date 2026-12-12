@@ -1,0 +1,36 @@
+{
+  "name": "helmguard",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Helmguard Site-Scoped Attendance and Safety System",
+  "workspaces": [
+    "packages/*",
+    "apps/*",
+    "functions/*",
+    "services/*"
+  ],
+  "scripts": {
+    "dev": "npm --workspace @helmguard/web run dev",
+    "build": "npm --workspace @helmguard/contracts run build && npm --workspace @helmguard/telemetry-functions run build && npm --workspace @helmguard/emergency-functions run build && npm --workspace @helmguard/sms-relay run build && npm --workspace @helmguard/web run build",
+    "typecheck": "npm --workspace @helmguard/contracts run typecheck && npm --workspace @helmguard/telemetry-functions run typecheck && npm --workspace @helmguard/emergency-functions run typecheck && npm --workspace @helmguard/sms-relay run typecheck && npm --workspace @helmguard/web run typecheck",
+    "test": "vitest run",
+    "test:unit": "vitest run packages tests/integration",
+    "test:rules": "firebase emulators:exec --only firestore --project demo-helmguard \"vitest run tests/rules\"",
+    "test:e2e": "playwright test",
+    "emulators": "firebase emulators:start --project demo-helmguard",
+    "seed": "tsx scripts/seed-emulators.ts",
+    "simulate": "tsx scripts/device-simulator.ts",
+    "provision": "tsx scripts/provision-admin.ts"
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^5.0.0",
+    "@playwright/test": "^1.52.0",
+    "@types/node": "^22.15.0",
+    "firebase": "^12.0.0",
+    "firebase-admin": "^13.3.0",
+    "tsx": "^4.19.4",
+    "typescript": "^5.8.3",
+    "vitest": "^3.1.3",
+    "zod": "^3.24.4"
+  }
+}

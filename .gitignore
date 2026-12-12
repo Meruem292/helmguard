@@ -1,0 +1,17 @@
+node_modules/
+.next/
+dist/
+lib/
+coverage/
+playwright-report/
+test-results/
+firebase-debug.log*
+firestore-debug.log*
+ui-debug.log*
+.firebase/
+*serviceAccount*.json
+*service-account*.json
+.env
+.env.local
+.env.*.local
+*.tsbuildinfo

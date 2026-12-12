@@ -1,0 +1,12 @@
+"use client";
+// Edit (edit) — MascotUI animated SVG + spatial audio (soft-clay · cozy)
+import { createMascotIcon } from "./runtime";
+
+export const EditIcon = createMascotIcon({
+  id: "edit",
+  label: "Edit",
+  motionType: "edit-write",
+  svg: "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\" fill=\"none\">\n  <defs>\n    <linearGradient id=\"g3d-pri-edit-soft-clay\" x1=\"12%\" y1=\"4%\" x2=\"88%\" y2=\"96%\">\n      <stop offset=\"0%\" stop-color=\"#fdba8a\" />\n      <stop offset=\"48%\" stop-color=\"#fc832d\" />\n      <stop offset=\"100%\" stop-color=\"#dd620a\" />\n    </linearGradient>\n    <linearGradient id=\"g3d-sec-edit-soft-clay\" x1=\"12%\" y1=\"4%\" x2=\"88%\" y2=\"96%\">\n      <stop offset=\"0%\" stop-color=\"#d5af9a\" />\n      <stop offset=\"48%\" stop-color=\"#b4704a\" />\n      <stop offset=\"100%\" stop-color=\"#944e28\" />\n    </linearGradient>\n    <linearGradient id=\"g3d-acc-edit-soft-clay\" x1=\"12%\" y1=\"4%\" x2=\"88%\" y2=\"96%\">\n      <stop offset=\"0%\" stop-color=\"#a8ecff\" />\n      <stop offset=\"48%\" stop-color=\"#62ddff\" />\n      <stop offset=\"100%\" stop-color=\"#40bee0\" />\n    </linearGradient>\n    <linearGradient id=\"g3d-soft-edit-soft-clay\" x1=\"12%\" y1=\"4%\" x2=\"88%\" y2=\"96%\">\n      <stop offset=\"0%\" stop-color=\"#FFFFFF\" />\n      <stop offset=\"48%\" stop-color=\"#fee5d3\" />\n      <stop offset=\"100%\" stop-color=\"#e3cabc\" />\n    </linearGradient>\n    <linearGradient id=\"g3d-white-edit-soft-clay\" x1=\"12%\" y1=\"4%\" x2=\"88%\" y2=\"96%\">\n      <stop offset=\"0%\" stop-color=\"#FFFFFF\" />\n      <stop offset=\"48%\" stop-color=\"#F8FAFC\" />\n      <stop offset=\"100%\" stop-color=\"#E5EAF2\" />\n    </linearGradient>\n    <filter id=\"el3d-edit-soft-clay\" x=\"-18%\" y=\"-16%\" width=\"136%\" height=\"142%\">\n      <feDropShadow dx=\"0\" dy=\"2.4\" stdDeviation=\"2.1\" flood-color=\"#c45709\" flood-opacity=\"0.26\" />\n    </filter>\n  </defs>\n  <g data-part=\"root\" filter=\"url(#el3d-edit-soft-clay)\">\n    \n          <g data-part=\"pen\">\n            <path d=\"M 13 51 L 17 37 L 43 11 L 53 21 L 27 47 Z\" fill=\"url(#g3d-sec-edit-soft-clay)\" stroke=\"#9c4507\" stroke-width=\"0.9\" stroke-linejoin=\"round\" />\n                   <line x1=\"37\" y1=\"17\" x2=\"47\" y2=\"27\" stroke=\"#fb6f0b\" stroke-width=\"4\" />\n          </g>\n          <line x1=\"13\" y1=\"54\" x2=\"48\" y2=\"54\" stroke=\"#9c4507\" stroke-width=\"3.2\" stroke-linecap=\"round\" />\n  </g>\n</svg>",
+});
+
+export default EditIcon;
