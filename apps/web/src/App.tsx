@@ -1,8 +1,9 @@
 import React from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { ThemeProvider } from "@helmguard/ui";
-import { AuthProvider, useAuth } from "@/lib/auth-context";
+import { AuthProvider } from "@/lib/auth-context";
 import { SiteDataProvider } from "@/lib/site-data-context";
+import { LandingPage } from "@/pages/LandingPage";
 import { LoginPage } from "@/pages/LoginPage";
 import { DashboardPage } from "@/pages/DashboardPage";
 import { AttendancePage } from "@/pages/AttendancePage";
@@ -20,18 +21,6 @@ import { NotificationsPage } from "@/pages/NotificationsPage";
 import { SettingsPage } from "@/pages/SettingsPage";
 import { ProfilePage } from "@/pages/ProfilePage";
 
-function RootRedirect() {
-  const { session, loading } = useAuth();
-  if (loading) {
-    return (
-      <main style={{ minHeight: "100dvh", display: "grid", placeItems: "center" }}>
-        <p style={{ color: "var(--hg-text-muted)" }}>Loading Helmguard…</p>
-      </main>
-    );
-  }
-  return <Navigate to={session ? "/dashboard" : "/login"} replace />;
-}
-
 export function App() {
   return (
     <ThemeProvider>
@@ -39,7 +28,7 @@ export function App() {
         <SiteDataProvider>
           <BrowserRouter>
             <Routes>
-              <Route path="/" element={<RootRedirect />} />
+              <Route path="/" element={<LandingPage />} />
               <Route path="/login" element={<LoginPage />} />
               <Route path="/dashboard" element={<DashboardPage />} />
               <Route path="/attendance" element={<AttendancePage />} />

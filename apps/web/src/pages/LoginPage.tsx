@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -70,7 +70,16 @@ export function LoginPage() {
           gap: "1rem",
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
+        <Link
+          to="/"
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: "0.75rem",
+            textDecoration: "none",
+            color: "inherit",
+          }}
+        >
           <div
             style={{
               width: "2.85rem",
@@ -97,7 +106,7 @@ export function LoginPage() {
               Site-Scoped Construction Safety &amp; Helmet Attendance
             </div>
           </div>
-        </div>
+        </Link>
         <MascotThemeToggle />
       </div>
 

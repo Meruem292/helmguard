@@ -9,6 +9,40 @@ const VIEWPORTS = [
 ];
 
 test.describe("Helmguard Site Isolation, Safety Workflows & Responsive UI", () => {
+  test("Landing page renders interactive 3D scroll character, updates chapters on scroll, supports Pause/Play motion, and has no overflow", async ({
+    page,
+  }) => {
+    for (const size of [
+      { width: 1440, height: 900 },
+      { width: 390, height: 844 },
+    ]) {
+      await page.setViewportSize(size);
+      await page.goto("/");
+      await expect(page.getByTestId("landing-3d-stage")).toBeVisible();
+      await expect(page.getByText("Smart Helmet Ready")).toBeVisible();
+
+      // Verify Pause / Play motion accessibility control
+      const motionBtn = page.getByTestId("toggle-3d-motion");
+      await expect(motionBtn).toHaveText("Pause Motion");
+      await motionBtn.click();
+      await expect(motionBtn).toHaveText("Play Motion");
+      await motionBtn.click();
+      await expect(motionBtn).toHaveText("Pause Motion");
+
+      // Scroll down to trigger chapter progression on the 3D scroll character
+      await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight * 0.72));
+      await expect(page.getByText(/MPU6050 Fall Alert|Site-Scoped Access/)).toBeVisible();
+
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - window.innerWidth
+      );
+      expect(overflow, `Landing overflow at ${size.width}px`).toBeLessThanOrEqual(2);
+    }
+
+    await page.getByTestId("landing-launch-btn").click();
+    await expect(page).toHaveURL(/\/login/);
+  });
+
   test("Admin Site Alpha sees only Skyline Tower BGC and active fall emergency banner; Site Beta Admin sees only Harbor Bridge Cebu", async ({
     page,
   }) => {
