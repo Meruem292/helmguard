@@ -9,7 +9,7 @@ const VIEWPORTS = [
 ];
 
 test.describe("Helmguard Site Isolation, Safety Workflows & Responsive UI", () => {
-  test("Landing page renders interactive 3D scroll character, updates chapters on scroll, supports Pause/Play motion, and has no overflow", async ({
+  test("Landing page renders Three.js CAD & topographic field, pinned horizontal scroll exhibit, Pause/Play motion, and has no overflow", async ({
     page,
   }) => {
     for (const size of [
@@ -18,8 +18,8 @@ test.describe("Helmguard Site Isolation, Safety Workflows & Responsive UI", () =
     ]) {
       await page.setViewportSize(size);
       await page.goto("/");
-      await expect(page.getByTestId("landing-3d-stage")).toBeVisible();
-      await expect(page.getByText("Smart Helmet Ready")).toBeVisible();
+      await expect(page.getByTestId("landing-cad-stage")).toBeVisible();
+      await expect(page.getByTestId("landing-horizontal-section")).toBeVisible();
 
       // Verify Pause / Play motion accessibility control
       const motionBtn = page.getByTestId("toggle-3d-motion");
@@ -28,10 +28,6 @@ test.describe("Helmguard Site Isolation, Safety Workflows & Responsive UI", () =
       await expect(motionBtn).toHaveText("Play Motion");
       await motionBtn.click();
       await expect(motionBtn).toHaveText("Pause Motion");
-
-      // Scroll down to trigger chapter progression on the 3D scroll character
-      await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight * 0.72));
-      await expect(page.getByText(/MPU6050 Fall Alert|Site-Scoped Access/)).toBeVisible();
 
       const overflow = await page.evaluate(
         () => document.documentElement.scrollWidth - window.innerWidth
