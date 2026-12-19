@@ -2,7 +2,6 @@ import React, { useEffect, useRef } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { EmergencyBanner, useTheme } from "@helmguard/ui";
 import {
-  AzzetEmoji,
   BellIcon,
   CalendarIcon,
   ClockIcon,
@@ -21,7 +20,6 @@ import {
   UsersIcon,
   type MascotIconProps,
 } from "@/azzet-kit";
-import { AzzetMascot } from "@/components/MascotCompanion";
 import { useAuth } from "@/lib/auth-context";
 import { useSiteData } from "@/lib/site-data-context";
 
@@ -121,7 +119,7 @@ export function AppShell({
   breadcrumb?: string;
 }) {
   const { session, loading } = useAuth();
-  const { site, emergencies, notifications, relays } = useSiteData();
+  const { site, emergencies, notifications } = useSiteData();
   const { pathname } = useLocation();
   const navigate = useNavigate();
 
@@ -180,7 +178,9 @@ export function AppShell({
   if (loading || !session) {
     return (
       <div style={{ minHeight: "100dvh", display: "grid", placeItems: "center", padding: "1.5rem" }}>
-        <AzzetMascot state="loading-sprint" size={112} caption="Verifying site-scoped claims…" />
+        <p className="hg-mono" style={{ fontSize: "0.75rem", letterSpacing: "0.08em", color: "var(--hg-text-muted)" }}>
+          VERIFYING SITE CLAIMS…
+        </p>
       </div>
     );
   }
@@ -190,7 +190,6 @@ export function AppShell({
 
   const activeEmergencies = emergencies.filter((e) => e.status === "active");
   const unreadCount = notifications.filter((n) => !n.read).length;
-  const primaryRelay = relays[0];
 
   const adminGroups: NavGroup[] = [
     {
@@ -531,39 +530,6 @@ export function AppShell({
           </div>
 
           <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", flexShrink: 0 }}>
-            {isAdmin && (
-              <Link
-                to="/sms"
-                className="hg-mobile-hidden"
-                style={{
-                  alignItems: "center",
-                  gap: "0.48rem",
-                  minHeight: "42px",
-                  padding: "0.32rem 0.95rem",
-                  borderRadius: "var(--hg-radius-md)",
-                  background: "linear-gradient(180deg, var(--hg-surface-1) 0%, var(--hg-powder-sage) 100%)",
-                  border: "1.5px solid var(--hg-border-strong)",
-                  boxShadow: "var(--hg-clay-btn)",
-                  color: "var(--hg-text)",
-                  textDecoration: "none",
-                  fontFamily: "var(--hg-font-display)",
-                  fontSize: "var(--hg-text-xs)",
-                  fontWeight: 800,
-                }}
-              >
-                <span
-                  className="hg-dot"
-                  style={{
-                    background:
-                      primaryRelay?.status === "online"
-                        ? "var(--hg-success)"
-                        : "var(--hg-warning)",
-                  }}
-                />
-                <span>SIM800L {primaryRelay?.status === "online" ? "Online" : "Offline"}</span>
-              </Link>
-            )}
-
             <Link
               to="/notifications"
               className="hg-btn hg-btn-secondary"
@@ -595,25 +561,20 @@ export function AppShell({
               count={activeEmergencies.length}
               latestSummary={emergencyBannerText}
               actionNode={
-                <div style={{ display: "inline-flex", alignItems: "center", gap: "0.55rem" }}>
-                  <AzzetEmoji name="bug-panic" size={28} trigger="mount" />
-                  <Link
-                    to={`/emergencies/${primaryEmergency.emergencyId}`}
-                    className="hg-btn"
-                    style={{
-                      background: "linear-gradient(180deg, #ffffff 0%, #fce8e8 100%)",
-                      color: "#b91818",
-                      fontWeight: 900,
-                      borderRadius: "var(--hg-radius-md)",
-                      minHeight: "42px",
-                      paddingInline: "1.1rem",
-                      boxShadow:
-                        "inset 0 3px 4px rgba(255,255,255,0.95), inset 0 -3px 5px rgba(180,30,30,0.22), 0 5px 12px rgba(95,8,8,0.28)",
-                    }}
-                  >
-                    {isAdmin ? "Respond Now" : "View Alert"}
-                  </Link>
-                </div>
+                <Link
+                  to={`/emergencies/${primaryEmergency.emergencyId}`}
+                  className="hg-btn"
+                  style={{
+                    background: "#ffffff",
+                    color: "#b91818",
+                    fontWeight: 700,
+                    borderRadius: "var(--hg-radius-sm)",
+                    minHeight: "40px",
+                    paddingInline: "1.05rem",
+                  }}
+                >
+                  {isAdmin ? "Respond Now" : "View Alert"}
+                </Link>
               }
             />
           )}
@@ -623,14 +584,18 @@ export function AppShell({
               {children}
             </div>
           ) : (
-            <section className="hg-card" role="alert" style={{ display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center", gap: "0.85rem", padding: "var(--hg-space-xl)" }}>
-              <AzzetMascot state="error" size={96} />
+            <section className="hg-card" role="alert" style={{ display: "flex", flexDirection: "column", gap: "0.75rem", padding: "var(--hg-space-xl)", maxWidth: "36rem" }}>
+              <span className="hg-mono" style={{ fontSize: "0.7rem", letterSpacing: "0.08em", color: "var(--hg-text-muted)" }}>
+                ACCESS CONTROL // SITE RBAC
+              </span>
               <h1 style={{ margin: 0, fontSize: "var(--hg-text-lg)" }}>Site Role Restricted</h1>
               <p style={{ margin: 0, color: "var(--hg-text-muted)", fontSize: "var(--hg-text-sm)" }}>
                 This module is restricted to <strong>{allowedRoles.join(" / ")}</strong> accounts for{" "}
                 <code>{session.claims.siteId}</code>.
               </p>
-              <Link to="/dashboard" className="hg-btn hg-btn-primary">Return to Dashboard</Link>
+              <div>
+                <Link to="/dashboard" className="hg-btn hg-btn-primary">Return to Dashboard</Link>
+              </div>
             </section>
           )}
         </main>

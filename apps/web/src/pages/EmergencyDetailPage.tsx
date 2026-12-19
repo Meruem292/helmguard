@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ModalDialog, SectionHeader, StatusBadge } from "@helmguard/ui";
-import { AzzetEmoji, CheckCircleIcon, LayersIcon, ShieldIcon } from "@/azzet-kit";
+import { CheckCircleIcon, LayersIcon, ShieldIcon } from "@/azzet-kit";
 import { AppShell } from "@/components/AppShell";
 import { SiteMap } from "@/components/SiteMap";
 import { useAuth } from "@/lib/auth-context";
@@ -244,7 +244,7 @@ export function EmergencyDetailPage() {
         onClose={() => setResolveOpen(false)}
         title="Resolve Site Emergency"
         description="Resolution notes are required and recorded in the immutable incident audit trail."
-        headerBadge={<AzzetEmoji name="salute" size={32} trigger="mount" />}
+        headerBadge={<ShieldIcon size={26} animate="hover" motion="playful-elastic" />}
       >
         <form onSubmit={handleResolve} style={{ display: "flex", flexDirection: "column", gap: "0.85rem" }}>
           <div>

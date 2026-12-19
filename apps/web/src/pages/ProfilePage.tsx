@@ -1,9 +1,8 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
 import { SectionHeader, StatusBadge, ThemeSegmentedControl } from "@helmguard/ui";
-import { LockIcon } from "@/azzet-kit";
+import { LockIcon, UserIcon } from "@/azzet-kit";
 import { AppShell } from "@/components/AppShell";
-import { AzzetMascot } from "@/components/MascotCompanion";
 import { useAuth } from "@/lib/auth-context";
 import { useSiteData } from "@/lib/site-data-context";
 
@@ -26,11 +25,23 @@ export function ProfilePage() {
 
       <div className="hg-grid-panels">
         <section className="hg-card" style={{ display: "flex", flexDirection: "column", gap: "0.9rem" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: "0.95rem", flexWrap: "wrap" }}>
-            <AzzetMascot state="welcome" size={76} interactive />
+          <div style={{ display: "flex", alignItems: "center", gap: "0.85rem", flexWrap: "wrap" }}>
+            <div
+              style={{
+                width: "3.25rem",
+                height: "3.25rem",
+                borderRadius: "var(--hg-radius-md)",
+                background: "var(--hg-surface-2)",
+                border: "1px solid var(--hg-border-strong)",
+                display: "grid",
+                placeItems: "center",
+              }}
+            >
+              <UserIcon size={26} animate="hover" motion="playful-elastic" />
+            </div>
             <div>
               <h2 style={{ margin: 0, fontSize: "var(--hg-text-base)", fontWeight: 700 }}>{session?.displayName}</h2>
-              <div style={{ fontSize: "var(--hg-text-xs)", color: "var(--hg-text-muted)" }}>{session?.email}</div>
+              <div className="hg-mono" style={{ fontSize: "0.74rem", color: "var(--hg-text-muted)" }}>{session?.email}</div>
             </div>
           </div>
 

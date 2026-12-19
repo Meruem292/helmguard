@@ -1,29 +1,27 @@
-"use client";
-
 import React, { createContext, useContext, useEffect, useState } from "react";
-import { onAuthStateChanged, signInWithEmailAndPassword, signOut as fbSignOut } from "firebase/auth";
+import {
+  onAuthStateChanged,
+  signInWithEmailAndPassword,
+  signOut as fbSignOut,
+} from "firebase/auth";
 import type { HelmguardClaims } from "@helmguard/contracts";
 import { getFirebaseClient, isFirebaseConfigured } from "./firebase";
-import { DEMO_ACCOUNTS, type DemoAccount } from "./sandbox-seed";
 
 export interface AuthenticatedSession {
   uid: string;
   email: string;
   displayName: string;
   claims: HelmguardClaims;
-  mode: "firebase" | "sandbox";
 }
 
 interface AuthContextValue {
   session: AuthenticatedSession | null;
   loading: boolean;
   error: string | null;
+  firebaseReady: boolean;
   signInWithPassword: (email: string, password: string) => Promise<boolean>;
-  signInDemoAccount: (account: DemoAccount) => Promise<boolean>;
   signOut: () => Promise<void>;
 }
-
-const SANDBOX_SESSION_KEY = "helmguard_sandbox_session_v1";
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
@@ -44,27 +42,13 @@ function extractClaims(raw: Record<string, unknown>): HelmguardClaims | null {
 }
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
+  const firebaseReady = isFirebaseConfigured();
   const [session, setSession] = useState<AuthenticatedSession | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(firebaseReady);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    // Restore sandbox session if present
-    try {
-      const saved = window.sessionStorage.getItem(SANDBOX_SESSION_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved) as AuthenticatedSession;
-        if (parsed?.claims?.siteId) {
-          setSession(parsed);
-          setLoading(false);
-          return;
-        }
-      }
-    } catch {
-      // Ignore storage errors
-    }
-
-    if (!isFirebaseConfigured()) {
+    if (!firebaseReady) {
       setLoading(false);
       return;
     }
@@ -81,7 +65,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           const tokenResult = await user.getIdTokenResult(true);
           const claims = extractClaims(tokenResult.claims);
           if (!claims) {
-            setError("Account is missing authoritative site custom claims. Contact your site provisioning administrator.");
+            setError(
+              "Account is missing authoritative site custom claims. Provision role and siteId via Admin SDK."
+            );
             setSession(null);
           } else {
             setSession({
@@ -89,7 +75,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
               email: user.email ?? "",
               displayName: user.displayName ?? user.email ?? "Authenticated User",
               claims,
-              mode: "firebase",
             });
             setError(null);
           }
@@ -101,114 +86,52 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         }
       });
       return () => unsub();
-    } catch {
+    } catch (err) {
+      setError((err as Error).message);
       setLoading(false);
     }
-  }, []);
+  }, [firebaseReady]);
 
   const signInWithPassword = async (email: string, password: string): Promise<boolean> => {
     setError(null);
 
-    if (isFirebaseConfigured()) {
-      try {
-        const { auth } = getFirebaseClient();
-        const cred = await signInWithEmailAndPassword(auth, email, password);
-        const tokenResult = await cred.user.getIdTokenResult(true);
-        const claims = extractClaims(tokenResult.claims);
-        if (!claims) {
-          await fbSignOut(auth);
-          setError("User lacks valid site-scoped custom claims.");
-          return false;
-        }
-        setSession({
-          uid: cred.user.uid,
-          email: cred.user.email ?? email,
-          displayName: cred.user.displayName ?? email,
-          claims,
-          mode: "firebase",
-        });
-        return true;
-      } catch (err) {
-        // Fallback to local sandbox matching demo credentials when emulators are offline
-        const matchedDemo = DEMO_ACCOUNTS.find(
-          (a) => a.email.toLowerCase() === email.trim().toLowerCase() && a.password === password
-        );
-        if (matchedDemo) {
-          return signInDemoAccount(matchedDemo);
-        }
-        setError((err as Error).message || "Invalid email or password.");
-        return false;
-      }
-    }
-
-    const matchedDemo = DEMO_ACCOUNTS.find(
-      (a) => a.email.toLowerCase() === email.trim().toLowerCase() && a.password === password
-    );
-    if (!matchedDemo) {
-      setError("Invalid credentials. Use one of the provisioned site accounts below.");
+    if (!firebaseReady) {
+      setError(
+        "Firebase is not configured yet. Set VITE_FIREBASE_API_KEY and project variables in apps/web/.env.local."
+      );
       return false;
     }
-    return signInDemoAccount(matchedDemo);
-  };
-
-  const signInDemoAccount = async (account: DemoAccount): Promise<boolean> => {
-    setError(null);
-    // Try Firebase Auth Emulator first if configured
-    if (isFirebaseConfigured()) {
-      try {
-        const { auth } = getFirebaseClient();
-        const cred = await signInWithEmailAndPassword(auth, account.email, account.password);
-        const tokenResult = await cred.user.getIdTokenResult(true);
-        const claims = extractClaims(tokenResult.claims);
-        if (claims) {
-          setSession({
-            uid: cred.user.uid,
-            email: cred.user.email ?? account.email,
-            displayName: cred.user.displayName ?? account.displayName,
-            claims,
-            mode: "firebase",
-          });
-          return true;
-        }
-      } catch {
-        // Emulator not running — continue cleanly into local sandbox mode
-      }
-    }
-
-    const claims: HelmguardClaims =
-      account.role === "admin"
-        ? { role: "admin", siteId: account.siteId }
-        : { role: "worker", siteId: account.siteId, workerId: account.workerId! };
-
-    const nextSession: AuthenticatedSession = {
-      uid: account.uid,
-      email: account.email,
-      displayName: account.displayName,
-      claims,
-      mode: "sandbox",
-    };
 
     try {
-      window.sessionStorage.setItem(SANDBOX_SESSION_KEY, JSON.stringify(nextSession));
-    } catch {
-      // Ignore storage errors
+      const { auth } = getFirebaseClient();
+      const cred = await signInWithEmailAndPassword(auth, email.trim(), password);
+      const tokenResult = await cred.user.getIdTokenResult(true);
+      const claims = extractClaims(tokenResult.claims);
+      if (!claims) {
+        await fbSignOut(auth);
+        setError("User lacks valid site-scoped custom claims (role + siteId).");
+        return false;
+      }
+      setSession({
+        uid: cred.user.uid,
+        email: cred.user.email ?? email.trim(),
+        displayName: cred.user.displayName ?? email.trim(),
+        claims,
+      });
+      return true;
+    } catch (err) {
+      setError((err as Error).message || "Invalid email or password.");
+      return false;
     }
-    setSession(nextSession);
-    return true;
   };
 
   const signOut = async () => {
-    try {
-      window.sessionStorage.removeItem(SANDBOX_SESSION_KEY);
-    } catch {
-      // Ignore
-    }
-    if (session?.mode === "firebase") {
+    if (firebaseReady) {
       try {
         const { auth } = getFirebaseClient();
         await fbSignOut(auth);
       } catch {
-        // Ignore
+        // Ignore network errors on sign out
       }
     }
     setSession(null);
@@ -216,7 +139,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   return (
     <AuthContext.Provider
-      value={{ session, loading, error, signInWithPassword, signInDemoAccount, signOut }}
+      value={{
+        session,
+        loading,
+        error,
+        firebaseReady,
+        signInWithPassword,
+        signOut,
+      }}
     >
       {children}
     </AuthContext.Provider>

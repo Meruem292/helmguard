@@ -95,7 +95,7 @@ export function DevicesPage() {
           </div>
           <div>
             <label htmlFor="d-ser" style={{ display: "block", fontSize: "var(--hg-text-xs)", fontWeight: 600 }}>Serial Number</label>
-            <input id="d-ser" className="hg-input" placeholder="HG-BGC-004" value={serialNumber} onChange={(e) => setSerialNumber(e.target.value)} required autoFocus />
+            <input id="d-ser" className="hg-input" placeholder="HG-001" value={serialNumber} onChange={(e) => setSerialNumber(e.target.value)} required autoFocus />
           </div>
           <div>
             <label htmlFor="d-wrk" style={{ display: "block", fontSize: "var(--hg-text-xs)", fontWeight: 600 }}>Assign to Worker</label>

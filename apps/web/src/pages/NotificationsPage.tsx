@@ -1,9 +1,8 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import { SectionHeader, StatusBadge } from "@helmguard/ui";
-import { AzzetEmoji, BellIcon, CheckCircleIcon, EyeIcon } from "@/azzet-kit";
+import { BellIcon, CheckCircleIcon, EyeIcon } from "@/azzet-kit";
 import { AppShell } from "@/components/AppShell";
-import { AzzetMascot } from "@/components/MascotCompanion";
 import { useSiteData } from "@/lib/site-data-context";
 import { formatLocalDateTime } from "@/lib/format";
 
@@ -32,16 +31,21 @@ export function NotificationsPage() {
       />
 
       {pushMessage && (
-        <div role="status" className="hg-card" style={{ background: "var(--hg-info-soft)", color: "var(--hg-info)", fontWeight: 600, display: "flex", alignItems: "center", gap: "0.55rem" }}>
-          <AzzetEmoji name="ship-it" size={24} trigger="mount" sound />
+        <div role="status" className="hg-card" style={{ background: "var(--hg-surface-2)", color: "var(--hg-text)", fontWeight: 600, display: "flex", alignItems: "center", gap: "0.55rem" }}>
+          <CheckCircleIcon size={20} animate="hover" />
           <span>{pushMessage}</span>
         </div>
       )}
 
       <section className="hg-card-flush">
         {notifications.length === 0 ? (
-          <div style={{ padding: "var(--hg-space-xl)", display: "flex", justifyContent: "center" }}>
-            <AzzetMascot state="empty-box" size={92} caption="All quiet — no unread site notifications." />
+          <div style={{ padding: "var(--hg-space-xl)", textAlign: "center" }}>
+            <div className="hg-mono" style={{ fontSize: "0.72rem", color: "var(--hg-text-muted)", letterSpacing: "0.06em" }}>
+              INBOX // ALL CLEAR
+            </div>
+            <p style={{ margin: "0.35rem 0 0", fontSize: "var(--hg-text-sm)", color: "var(--hg-text-muted)" }}>
+              No site notifications recorded yet.
+            </p>
           </div>
         ) : (
           <div>

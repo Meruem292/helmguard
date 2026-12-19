@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { SectionHeader, StatusBadge } from "@helmguard/ui";
-import { AzzetEmoji, CheckCircleIcon, ShieldIcon } from "@/azzet-kit";
+import { CheckCircleIcon, ShieldIcon } from "@/azzet-kit";
 import { AppShell } from "@/components/AppShell";
 import { SiteMap } from "@/components/SiteMap";
 import { useSiteData } from "@/lib/site-data-context";
@@ -35,8 +35,8 @@ export function GeofencesPage() {
       />
 
       {saved && (
-        <div role="status" className="hg-card" style={{ background: "var(--hg-success-soft)", color: "var(--hg-success)", fontWeight: 600, display: "flex", alignItems: "center", gap: "0.55rem" }}>
-          <AzzetEmoji name="ship-it" size={24} trigger="mount" sound />
+        <div role="status" className="hg-card" style={{ background: "var(--hg-surface-2)", color: "var(--hg-text)", fontWeight: 600, display: "flex", alignItems: "center", gap: "0.55rem" }}>
+          <CheckCircleIcon size={20} animate="hover" />
           <span>Site geofence updated for {site?.siteId}.</span>
         </div>
       )}

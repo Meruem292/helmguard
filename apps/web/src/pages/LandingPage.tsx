@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
@@ -8,21 +8,18 @@ import {
   BellIcon,
   ClockIcon,
   ConeHazardIcon,
-  CpuIcon,
   HardHatIcon,
   LocationPinIcon,
   LockIcon,
   MegaphoneIcon,
   RocketIcon,
   ShieldIcon,
-  UserIcon,
   WifiSignalIcon,
 } from "@/azzet-kit";
 import { MascotThemeToggle } from "@/components/AppShell";
 import { TelemetryFieldCanvas } from "@/components/TelemetryFieldCanvas";
 import { SpatialSignalAsset } from "@/components/SpatialSignalAsset";
 import { useAuth } from "@/lib/auth-context";
-import { DEMO_ACCOUNTS } from "@/lib/sandbox-seed";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -58,10 +55,10 @@ const HORIZONTAL_EXHIBITS: HorizontalExhibit[] = [
     summary:
       "Debounced buckle transitions open and close idempotent attendance intervals evaluated against your project site's shift schedule, scheduled breaks, holidays, and local timezone.",
     specs: [
-      { k: "08:00 AM", v: "Buckle Closed → TIME_IN (Silent)" },
-      { k: "12:00 PM", v: "Unbuckle on Break → TIME_OUT (No Alert)" },
-      { k: "01:00 PM", v: "Re-Buckled → New Interval Opened" },
-      { k: "03:20 PM", v: "Mid-Shift Removal → Site Web Alert Only" },
+      { k: "Buckle Closed", v: "TIME_IN · Interval Opened" },
+      { k: "Break / Off-Shift", v: "TIME_OUT · Silent (No Alert)" },
+      { k: "Re-Buckled", v: "New Interval Opened Cleanly" },
+      { k: "Work Removal", v: "TIME_OUT · Site Web Alert Only" },
     ],
     footnote: "Duplicate device packets are dropped automatically via monotonic sequence IDs.",
   },
@@ -82,9 +79,9 @@ const HORIZONTAL_EXHIBITS: HorizontalExhibit[] = [
   {
     num: "04",
     tag: "SERVER 02 // EMERGENCY & SIM800L",
-    title: "4.1G fall detected. Offline-first SMS fires immediately.",
+    title: "Impact detected. Offline-first SMS fires immediately.",
     summary:
-      "When MPU6050 detects a fall, the helmet bursts a priority ESP-NOW alert straight to Server 2 ESP32. Server 2 fires SIM800L AT+CMGS SMS immediately—even if site Wi-Fi drops—while syncing the incident to the web console.",
+      "When MPU6050 detects a fall, the helmet bursts a priority ESP-NOW alert straight to Server 2 ESP32. Server 2 fires SIM800L AT+CMGS SMS immediately—even if site Wi-Fi drops—while syncing the incident to Cloud Firestore.",
     specs: [
       { k: "Trigger Policy", v: "Fall-Only SIM800L SMS Dispatch" },
       { k: "GSM Interface", v: "SIM800L UART2 · Dedicated 2A Rail" },
@@ -106,7 +103,7 @@ const HORIZONTAL_EXHIBITS: HorizontalExhibit[] = [
       { k: "Firestore Rules", v: "resource.siteId == auth.token.siteId" },
       { k: "Relay Binding", v: "1 Site Gateway ↔ 1 Project Site" },
     ],
-    footnote: "Verified by automated Firestore Emulator Rules and Playwright isolation tests.",
+    footnote: "Backed directly by Cloud Firestore real-time listeners.",
   },
 ];
 
@@ -120,7 +117,7 @@ const POLICY_ROWS = [
 
 function MagneticWrap({
   children,
-  strength = 0.24,
+  strength = 0.22,
 }: {
   children: React.ReactNode;
   strength?: number;
@@ -163,8 +160,7 @@ function handleSpotlightMove(e: React.PointerEvent<HTMLElement>) {
 }
 
 export function LandingPage() {
-  const { session, signInDemoAccount } = useAuth();
-  const navigate = useNavigate();
+  const { session } = useAuth();
 
   const rootRef = useRef<HTMLDivElement | null>(null);
   const pinSectionRef = useRef<HTMLElement | null>(null);
@@ -176,7 +172,6 @@ export function LandingPage() {
   const scrollVelocityRef = useRef<number>(0);
   const lenisRef = useRef<Lenis | null>(null);
 
-  const [paused, setPaused] = useState(false);
   const [activeExhibit, setActiveExhibit] = useState(0);
 
   // 1. Lenis smooth inertial scrolling synced to GSAP ScrollTrigger
@@ -191,7 +186,7 @@ export function LandingPage() {
       scrollProgressRef.current = Math.min(1, Math.max(0, window.scrollY / maxScroll));
     };
 
-    if (reduced || paused) {
+    if (reduced) {
       updateRawProgress();
       window.addEventListener("scroll", updateRawProgress, { passive: true });
       return () => {
@@ -223,7 +218,7 @@ export function LandingPage() {
       lenis.destroy();
       lenisRef.current = null;
     };
-  }, [paused]);
+  }, []);
 
   // 2. GSAP Choreography: Hero Line-Split, Marquee, Pinned Horizontal Scroll & Reveal Staggers
   useEffect(() => {
@@ -233,7 +228,6 @@ export function LandingPage() {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const ctx = gsap.context(() => {
       if (!reduced) {
-        // Editorial masked line-split hero entrance
         gsap.from("[data-hero-line]", {
           yPercent: 115,
           opacity: 0,
@@ -253,8 +247,7 @@ export function LandingPage() {
           clearProps: "transform,opacity",
         });
 
-        // Continuous subtle hardware marquee
-        if (marqueeRef.current && !paused) {
+        if (marqueeRef.current) {
           gsap.to(marqueeRef.current, {
             xPercent: -50,
             duration: 28,
@@ -263,7 +256,6 @@ export function LandingPage() {
           });
         }
 
-        // Scroll-triggered section reveals
         gsap.utils.toArray<HTMLElement>("[data-reveal]").forEach((el) => {
           gsap.from(el, {
             y: 36,
@@ -280,7 +272,6 @@ export function LandingPage() {
         });
       }
 
-      // Pinned Horizontal Scroll Exhibit (Desktop >= 960px, graceful touch-snap on Mobile)
       const mm = gsap.matchMedia();
       mm.add("(min-width: 960px)", () => {
         const pinSection = pinSectionRef.current;
@@ -313,7 +304,6 @@ export function LandingPage() {
           },
         });
 
-        // Subtle horizontal parallax on oversized exhibit numerals
         if (!reduced) {
           gsap.utils.toArray<HTMLElement>(".hg-exhibit-watermark").forEach((numEl) => {
             gsap.fromTo(
@@ -344,7 +334,7 @@ export function LandingPage() {
     }, root);
 
     return () => ctx.revert();
-  }, [paused]);
+  }, []);
 
   const scrollToSection = (selector: string) => {
     const target = document.querySelector<HTMLElement>(selector);
@@ -362,7 +352,7 @@ export function LandingPage() {
       <TelemetryFieldCanvas
         scrollProgressRef={scrollProgressRef}
         scrollVelocityRef={scrollVelocityRef}
-        paused={paused}
+        paused={false}
       />
 
       {/* Sticky Minimal Monochromatic Header */}
@@ -391,21 +381,13 @@ export function LandingPage() {
           </nav>
 
           <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", flexShrink: 0 }}>
-            <button
-              type="button"
-              className="hg-stage-ctrl-btn hg-mobile-hidden"
-              data-testid="toggle-landing-motion"
-              onClick={() => setPaused((p) => !p)}
-            >
-              {paused ? "Play Motion" : "Pause Motion"}
-            </button>
             <MascotThemeToggle />
             <MagneticWrap>
               <Link
                 to={session ? "/dashboard" : "/login"}
                 className="hg-btn hg-btn-primary"
                 data-testid="landing-launch-btn"
-                style={{ minHeight: "42px", paddingInline: "1.05rem" }}
+                style={{ minHeight: "42px", paddingInline: "1.1rem" }}
               >
                 <RocketIcon size={17} animate="hover" motion="playful-elastic" />
                 <span>{session ? "Console" : "Sign In"}</span>
@@ -426,7 +408,7 @@ export function LandingPage() {
           <div className="hg-hero-copy">
             <div className="hg-hero-eyebrow" data-hero-fade>
               <span className="hg-status-pulse" aria-hidden="true" />
-              <span className="hg-mono">ESP-NOW · DUAL-SERVER · SITE-SCOPED</span>
+              <span className="hg-mono">ESP-NOW · DUAL-SERVER · FIRESTORE</span>
             </div>
 
             <h1 className="hg-editorial-h1">
@@ -454,20 +436,11 @@ export function LandingPage() {
                 <Link
                   to={session ? "/dashboard" : "/login"}
                   className="hg-btn hg-btn-primary"
-                  style={{ paddingInline: "1.45rem" }}
+                  style={{ paddingInline: "1.5rem" }}
                 >
                   <RocketIcon size={18} animate="hover" motion="playful-elastic" sound />
                   <span>{session ? "Open Site Console" : "Launch Site Console"}</span>
                 </Link>
-              </MagneticWrap>
-              <MagneticWrap strength={0.16}>
-                <button
-                  type="button"
-                  className="hg-btn hg-btn-secondary"
-                  onClick={() => scrollToSection("#exhibit")}
-                >
-                  <span>Explore Horizontal Flow</span>
-                </button>
               </MagneticWrap>
             </div>
           </div>
@@ -481,18 +454,13 @@ export function LandingPage() {
           >
             <div className="hg-cad-frame-top">
               <span className="hg-mono">UNIT // HG-ESP32-V1</span>
-              <button
-                type="button"
-                className="hg-stage-ctrl-btn"
-                data-testid="toggle-3d-motion"
-                onClick={() => setPaused((p) => !p)}
-              >
-                {paused ? "Play Motion" : "Pause Motion"}
-              </button>
+              <span className="hg-mono" style={{ fontSize: "0.66rem", opacity: 0.72 }}>
+                3-AXIS IMU · LIVE TELEMETRY
+              </span>
             </div>
 
             <div className="hg-cad-stage-wrap">
-              <SpatialSignalAsset scrollProgressRef={scrollProgressRef} paused={paused} />
+              <SpatialSignalAsset scrollProgressRef={scrollProgressRef} paused={false} />
             </div>
 
             <div className="hg-cad-frame-bottom">
@@ -523,8 +491,8 @@ export function LandingPage() {
             <span className="hg-spec-desc">Continuous GPS Geofence &amp; Battery Cadence</span>
           </div>
           <div className="hg-spec-cell">
-            <span className="hg-mono hg-spec-num">4.1G</span>
-            <span className="hg-spec-desc">MPU6050 Impact Threshold · Fall-Only SMS</span>
+            <span className="hg-mono hg-spec-num">MPU6050</span>
+            <span className="hg-spec-desc">6-Axis Fall Impact Detection · Fall-Only SMS</span>
           </div>
           <div className="hg-spec-cell">
             <span className="hg-mono hg-spec-num">100%</span>
@@ -594,19 +562,14 @@ export function LandingPage() {
 
                 <div className="hg-exhibit-top">
                   <div className="hg-exhibit-tag hg-mono">
-                    {item.highlight === "danger" ? (
-                      <span
-                        className="hg-dot"
-                        style={{ background: "var(--hg-danger)" }}
-                        aria-hidden="true"
-                      />
-                    ) : (
-                      <span
-                        className="hg-dot"
-                        style={{ background: "var(--hg-text)" }}
-                        aria-hidden="true"
-                      />
-                    )}
+                    <span
+                      className="hg-dot"
+                      style={{
+                        background:
+                          item.highlight === "danger" ? "var(--hg-danger)" : "var(--hg-text)",
+                      }}
+                      aria-hidden="true"
+                    />
                     <span>
                       {item.num} · {item.tag}
                     </span>
@@ -747,86 +710,55 @@ export function LandingPage() {
         </div>
       </section>
 
-      {/* SECTION 5: SITE-SCOPED ACCESS & QUICK DEMO LAUNCH */}
+      {/* SECTION 5: REAL FIREBASE SITE ACCESS CTA */}
       <section id="access" className="hg-editorial-section hg-access-section">
         <div className="hg-editorial-container">
           <div className="hg-access-curtain hg-spotlight-card" data-reveal onPointerMove={handleSpotlightMove}>
             <div className="hg-access-left">
-              <span className="hg-mono hg-section-kicker">READY FOR SITE DEPLOYMENT</span>
-              <h2 className="hg-editorial-h2">Enter your isolated project site console.</h2>
+              <span className="hg-mono hg-section-kicker">CLOUD FIRESTORE · LIVE OPERATIONS</span>
+              <h2 className="hg-editorial-h2">Sign in to your project site console.</h2>
               <p className="hg-editorial-lead">
-                Inspect live helmet telemetry, test cross-site isolation between Skyline Tower BGC
-                and Harbor Bridge Cebu, or sign in with your provisioned Firebase credentials.
+                Authenticated safety administrators and workers connect directly to live Cloud
+                Firestore collections strictly isolated to their assigned project site.
               </p>
 
               <div style={{ display: "flex", flexWrap: "wrap", gap: "0.65rem", marginTop: "0.5rem" }}>
                 <MagneticWrap>
-                  <Link to="/login" className="hg-btn hg-btn-primary" style={{ paddingInline: "1.45rem" }}>
+                  <Link
+                    to={session ? "/dashboard" : "/login"}
+                    className="hg-btn hg-btn-primary"
+                    style={{ paddingInline: "1.5rem" }}
+                  >
                     <ShieldIcon size={18} animate="hover" motion="playful-elastic" />
-                    <span>Sign In with Credentials</span>
+                    <span>{session ? "Open Site Console" : "Sign In to Site Console"}</span>
                   </Link>
                 </MagneticWrap>
-                <button
-                  type="button"
-                  className="hg-btn hg-btn-secondary"
-                  onClick={() => scrollToSection(".hg-editorial-hero")}
-                >
-                  <span>Back to Top</span>
-                </button>
               </div>
             </div>
 
-            <div className="hg-access-demo-list">
-              <div className="hg-mono hg-access-demo-head">
-                <CpuIcon size={18} animate="hover" />
-                <span>INSTANT ISOLATED SITE PREVIEW</span>
+            <div className="hg-exhibit-specs">
+              <div className="hg-exhibit-spec-row">
+                <span className="hg-mono hg-exhibit-spec-k">AUTH LAYER</span>
+                <span className="hg-exhibit-spec-v">Firebase Auth + Custom Claims</span>
               </div>
-
-              {DEMO_ACCOUNTS.slice(0, 3).map((acct) => (
-                <button
-                  key={acct.uid}
-                  type="button"
-                  className="hg-list-row"
-                  onClick={async () => {
-                    const ok = await signInDemoAccount(acct);
-                    if (ok) navigate("/dashboard");
-                  }}
-                  style={{
-                    width: "100%",
-                    background: "transparent",
-                    borderInline: "none",
-                    borderTop: "none",
-                    textAlign: "start",
-                    cursor: "pointer",
-                    fontFamily: "inherit",
-                  }}
-                >
-                  <div style={{ display: "flex", alignItems: "center", gap: "0.65rem", minWidth: 0 }}>
-                    {acct.role === "admin" ? (
-                      <HardHatIcon size={24} animate="hover" motion="playful-elastic" />
-                    ) : (
-                      <UserIcon size={24} animate="hover" motion="playful-elastic" />
-                    )}
-                    <div style={{ minWidth: 0 }}>
-                      <div style={{ fontWeight: 700, fontSize: "var(--hg-text-sm)" }}>
-                        {acct.displayName}
-                      </div>
-                      <div style={{ fontSize: "var(--hg-text-xs)", color: "var(--hg-text-muted)" }}>
-                        {acct.siteName} · <code className="hg-mono">{acct.siteId}</code>
-                      </div>
-                    </div>
-                  </div>
-                  <StatusBadge tone="neutral">
-                    {acct.role === "admin" ? "Admin/Host" : "Worker"}
-                  </StatusBadge>
-                </button>
-              ))}
+              <div className="hg-exhibit-spec-row">
+                <span className="hg-mono hg-exhibit-spec-k">DATABASE</span>
+                <span className="hg-exhibit-spec-v">Cloud Firestore Real-Time</span>
+              </div>
+              <div className="hg-exhibit-spec-row">
+                <span className="hg-mono hg-exhibit-spec-k">SITE SCOPE</span>
+                <span className="hg-exhibit-spec-v">Immutable siteId Rules</span>
+              </div>
+              <div className="hg-exhibit-spec-row">
+                <span className="hg-mono hg-exhibit-spec-k">GATEWAYS</span>
+                <span className="hg-exhibit-spec-v">ESP32 Server 1 + Server 2</span>
+              </div>
             </div>
           </div>
 
           <footer className="hg-editorial-footer hg-mono">
             <span>HELMGUARD // SITE-SCOPED SAFETY &amp; ATTENDANCE</span>
-            <span>ESP32 · MPU6050 · GPS · SIM800L · FIREBASE</span>
+            <span>ESP32 · MPU6050 · GPS · SIM800L · FIRESTORE</span>
           </footer>
         </div>
       </section>

@@ -76,10 +76,12 @@ export function MetricCard({
     <article className="hg-metric-card" data-tone={tone}>
       <span
         style={{
-          fontSize: "var(--hg-text-sm)",
+          fontFamily: "var(--hg-font-mono)",
+          fontSize: "0.7rem",
           fontWeight: 600,
-          color: "var(--hg-text)",
-          letterSpacing: "-0.01em",
+          textTransform: "uppercase",
+          letterSpacing: "0.08em",
+          color: "var(--hg-text-muted)",
         }}
       >
         {label}
@@ -91,8 +93,8 @@ export function MetricCard({
             style={{
               fontWeight: 500,
               color: "var(--hg-text-muted)",
-              fontSize: "0.74em",
-              marginInlineStart: "0.18em",
+              fontSize: "0.68em",
+              marginInlineStart: "0.2em",
             }}
           >
             / {denominator}
